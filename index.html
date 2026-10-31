@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kavanur Grama Panchayat — Sitting Fee &amp; Honorarium</title>
+<meta name="theme-color" content="#0b5d3b">
+<meta name="description" content="Sitting fee and honorarium management for Kavanur Grama Panchayat">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --brand:#0b5d3b; --brand-dark:#083f28; --brand-light:#e7f3ec; --brand-mid:#cfe7d9;
+  --accent:#c69a2e; --bg:#f2f5f3; --card:#fff; --border:#dde3e0; --text:#1c2622; --muted:#61706a;
+  --danger:#b3261e; --danger-bg:#fce8e6; --warn:#8a5a00; --warn-bg:#fff4d6; --ok:#1e7a34;
+  --radius:12px; --shadow:0 1px 2px rgba(16,40,28,.06),0 2px 8px rgba(16,40,28,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Inter','Noto Sans Malayalam',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
+.ml{font-family:'Noto Sans Malayalam','Inter',sans-serif}
+button{font-family:inherit;font-size:13px;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13px}
+
+#app{display:flex;flex-direction:column;min-height:100vh}
+header.topbar{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px;flex:none}
+.brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand p{margin:0;font-size:11.5px;opacity:.85}
+.period-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.period-controls select,.period-controls button{border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:7px 10px}
+.period-controls button.gold{background:var(--accent);border-color:var(--accent);color:#2b1e00;font-weight:600}
+.period-controls option{color:#111}
+
+nav.tabs{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;padding:0 8px;position:sticky;top:var(--topbar-h,62px);z-index:40;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:none;background:none;padding:12px 15px;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs button.active{color:var(--brand);border-bottom-color:var(--brand)}
+nav.tabs button:hover{color:var(--brand-dark)}
+
+main{flex:1;padding:18px;max-width:1500px;margin:0 auto;width:100%}
+.view{display:none}.view.active{display:block;animation:fadein .15s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--brand-dark)}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--brand-dark)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.spacer{flex:1}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+label.field small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],select,textarea{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+button.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);font-weight:600}
+button.btn:hover{background:#f0f2f1}
+button.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+button.btn.primary:hover{background:var(--brand-dark)}
+button.btn.accent{background:var(--accent);border-color:var(--accent);color:#2b1e00}
+button.btn.danger{background:var(--danger-bg);border-color:#f0b8b3;color:var(--danger)}
+button.btn.danger:hover{background:#f8d3d0}
+button.btn.ghost{background:none;border-color:transparent}
+button.btn.small{padding:4px 9px;font-size:12px}
+button.icon-btn{border:none;background:none;font-size:15px;padding:4px 6px;border-radius:6px;color:var(--muted)}
+button.icon-btn:hover{background:#eef1ef;color:var(--brand-dark)}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);border-left:4px solid var(--brand)}
+.kpi.warn{border-left-color:var(--danger)}.kpi.gold{border-left-color:var(--accent)}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.kpi .value{font-size:21px;font-weight:700;color:var(--brand-dark);margin-top:2px}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+canvas.chart{width:100%}
+
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;max-height:70vh;background:#fff}
+table.grid{border-collapse:separate;border-spacing:0;width:100%}
+table.grid th,table.grid td{padding:7px 9px;border-bottom:1px solid var(--border);border-right:1px solid #eef1ef;font-size:12.5px;white-space:nowrap}
+table.grid th{background:var(--brand-light);color:var(--brand-dark);position:sticky;top:0;z-index:5;font-weight:700;text-align:center}
+table.grid td.wrap{white-space:normal}
+table.grid tbody tr:nth-child(even) td{background:#fafcfb}
+table.grid tbody tr:hover td{background:#eef7f1}
+table.grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.grid td.center{text-align:center}
+table.grid td input[type=text],table.grid td input[type=number],table.grid td select{width:100%;padding:5px 7px}
+table.grid tfoot td{font-weight:700;background:#fdf6e6;border-top:2px solid var(--accent);position:sticky;bottom:0}
+.sc1,.sc2{position:sticky;z-index:3}
+th.sc1,th.sc2{z-index:8}
+.sc1{left:0;min-width:40px;max-width:40px;background:#fff}
+.sc2{left:40px;min-width:150px;max-width:150px;white-space:normal !important;background:#fff;box-shadow:2px 0 3px rgba(0,0,0,.04)}
+tbody tr:nth-child(even) .sc1,tbody tr:nth-child(even) .sc2{background:#fafcfb}
+tbody tr:hover .sc1,tbody tr:hover .sc2{background:#eef7f1}
+th.sc1,th.sc2{background:var(--brand-light)}
+
+.att-select{width:60px !important;padding:4px !important;border-radius:6px;text-align:center;font-weight:700}
+.att-paid{background:#e8f6ec}
+.att-unpaid{background:#fde4e1;border-color:#e8a29b !important;color:var(--danger)}
+.att-invalid{background:#ffe9b8;border-color:#e0b04a !important}
+td.na{color:#b7c0bc;background:#f1f3f2 !important;text-align:center}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--brand-light);color:var(--brand-dark);white-space:nowrap}
+.chip.gold{background:#fbf0cf;color:#6b5200}.chip.red{background:var(--danger-bg);color:var(--danger)}.chip.grey{background:#eceeed;color:var(--muted)}
+.th-sub{font-weight:500;font-size:10px;display:block}
+.col-actions{display:flex;gap:2px;justify-content:center;margin-top:3px}
+.col-actions button{border:1px solid var(--border);background:#fff;border-radius:5px;font-size:10px;padding:1px 5px;color:var(--muted)}
+.col-actions button:hover{color:var(--brand-dark);border-color:var(--brand)}
+
+.committee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.ccard{border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:#fff;box-shadow:var(--shadow)}
+.ccard h3{margin:0 0 2px}
+.ccard .names{margin:10px 0;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
+.ccard .names div{display:flex;align-items:center;justify-content:space-between;background:#f5f8f6;border-radius:6px;padding:3px 8px;font-size:12.5px}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(15,25,20,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal h3{margin-top:0;color:var(--brand-dark)}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.field-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.check-list{max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.check-list label{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #eef1ef;font-size:13px}
+.check-list label:last-child{border-bottom:none}
+
+.toast-wrap{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:#243b30;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:var(--shadow);font-size:13px;max-width:320px;animation:fadein .2s}
+.toast.err{background:#7a1f1a}.toast.ok{background:#1e5c33}
+
+.search-box{position:relative}
+.search-box input{padding-left:28px;min-width:200px}
+.search-box::before{content:"\1F50D";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.6}
+.hint{font-size:11.5px;color:var(--muted)}
+.note{border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:8px;background:var(--warn-bg);border:1px solid #f0d98b;color:#6b5200}
+.note.red{background:var(--danger-bg);border-color:#f0b8b3;color:var(--danger)}
+.note.info{background:#eaf2fb;border-color:#bcd3ee;color:#1d3f6b}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid #cfd6d2}
+footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5px}
+
+#reportOutput{background:#fff;padding:16px}
+#reportOutput h2.rtitle{text-align:center;margin:0 0 2px;color:var(--brand-dark)}
+#reportOutput p.rsub{text-align:center;margin:0 0 14px;color:var(--muted)}
+.report-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+
+@media (max-width:720px){
+  main{padding:10px}
+  header.topbar{padding:10px 12px}
+  .table-wrap{max-height:62vh}
+  .search-box input{min-width:150px}
+}
+@media print{
+  header.topbar,nav.tabs,.no-print,footer.app-foot{display:none !important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:none;padding:0;margin:0}
+  #reportOutput{padding:0}
+  .table-wrap{max-height:none;overflow:visible;border:none}
+  table.grid thead{display:table-header-group}
+  table.grid th{position:static}
+  table.grid tfoot td{position:static}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="topbar no-print" id="topbar">
+  <div class="brand">
+    <div class="logo">🏛️</div>
+    <div>
+      <h1 id="hdrPanchayat">KAVANUR GRAMA PANCHAYAT</h1>
+      <p>Sitting Fee &amp; Honorarium Management</p>
+    </div>
+  </div>
+  <div class="period-controls">
+    <select id="periodSelect" title="Select month/year"></select>
+    <button id="syncBadge" title="Cloud sync status — click to open sync settings">☁ Not connected</button>
+    <button id="btnNewPeriod" class="gold">+ New Period</button>
+    <button id="btnBackup">⬇ Backup</button>
+    <button id="btnRestore">⬆ Restore</button>
+    <input type="file" id="restoreFile" accept="application/json" style="display:none">
+  </div>
+</header>
+
+<nav class="tabs no-print">
+  <button data-tab="dashboard" class="active">📊 Dashboard</button>
+  <button data-tab="members">👥 Members</button>
+  <button data-tab="committees">🗂 Committees</button>
+  <button data-tab="dates">📅 Dates</button>
+  <button data-tab="attendance">✅ Attendance</button>
+  <button data-tab="rates">₹ Rates</button>
+  <button data-tab="honorarium">💼 Honorarium</button>
+  <button data-tab="reports">📄 Reports</button>
+  <button data-tab="settings">⚙ Settings</button>
+</nav>
+
+<main>
+
+  <section class="view active" id="view-dashboard">
+    <div class="card">
+      <div class="row between">
+        <h2>Dashboard — <span id="dashPeriodLabel"></span></h2>
+        <span class="hint">Live figures for the selected month</span>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </div>
+    <div class="card" id="warningCard"></div>
+    <div class="charts-grid">
+      <div class="card"><h3>Member-wise Payable Sittings</h3><canvas class="chart" id="chartMemberSittings"></canvas></div>
+      <div class="card"><h3>Date-wise Attendance</h3><canvas class="chart" id="chartDateAttendance"></canvas></div>
+      <div class="card"><h3>Designation-wise Payment (₹)</h3><canvas class="chart" id="chartDesigPayment"></canvas></div>
+      <div class="card"><h3>Monthly Payment Trend (₹)</h3><canvas class="chart" id="chartMonthlyTrend"></canvas></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-members">
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn primary" id="btnAddMember">+ Add Member</button>
+        <div class="search-box"><input type="text" id="memberSearch" placeholder="Search name / ward / designation"></div>
+        <select id="memberCommitteeFilter"></select>
+        <select id="memberSort">
+          <option value="slNo">Sort: SL No.</option>
+          <option value="ward">Sort: Ward</option>
+          <option value="name">Sort: Name</option>
+          <option value="designation">Sort: Designation</option>
+          <option value="total">Sort: Total Payable</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn danger" id="btnClearMembers">Clear Members</button>
+      </div>
+      <div class="table-wrap"><table class="grid" id="membersTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-committees">
+    <div class="card">
+      <div class="row between">
+        <div>
+          <h2 style="margin-bottom:2px">Committees &amp; Member Assignment</h2>
+          <div class="hint ml">ഓരോ മെമ്പറെയും ഒരു സ്റ്റാൻഡിംഗ് കമ്മിറ്റിയിലേക്ക് അസൈൻ ചെയ്യാം. പ്രസിഡന്റിന് എല്ലാ കമ്മിറ്റിയിലും അറ്റൻഡൻസ് രേഖപ്പെടുത്താം.</div>
+        </div>
+        <button class="btn primary" id="btnAddCommittee">+ Add Committee</button>
+      </div>
+      <p class="hint">In a standing committee meeting, attendance can be marked only for members assigned to that committee and the President. General sittings are open to everyone.</p>
+      <div class="committee-grid" id="committeeCards"></div>
+    </div>
+    <div class="card">
+      <h2>Member → Standing Committee</h2>
+      <div class="table-wrap"><table class="grid" id="assignTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-dates">
+    <div class="card">
+      <h2>Meeting Dates — <span id="datesPeriodLabel"></span></h2>
+      <div class="toolbar">
+        <label class="field">Date<input type="date" id="newDateInput"></label>
+        <label class="field">Meeting Type<select id="newDateCommittee"></select></label>
+        <button class="btn primary" id="btnAddDate">+ Add Date</button>
+        <button class="btn accent" id="btnAddDatesBulk">+ Add Multiple</button>
+        <span class="spacer"></span>
+        <button class="btn danger" id="btnClearDates">Clear Dates</button>
+      </div>
+      <div class="table-wrap"><table class="grid" id="datesTable"></table></div>
+      <p class="hint">Dates are always ordered chronologically. The sitting-limit rule counts sittings in date order, so correct dates matter.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-attendance">
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">Attendance — <span id="attPeriodLabel"></span></h2>
+        <span class="spacer"></span>
+        <label class="field">Meetings<select id="attCommittee"></select></label>
+        <div class="search-box"><input type="text" id="attSearch" placeholder="Search member / ward"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#e8f6ec"></i>Paid</span>
+        <span><i style="background:#fde4e1"></i>Over limit — not payable</span>
+        <span><i style="background:#ffe9b8"></i>Not eligible (mark ignored — clear it)</span>
+        <span><i style="background:#f1f3f2"></i>Not assigned to this committee</span>
+      </div>
+      <div class="table-wrap" id="attendanceWrap"><table class="grid" id="attendanceTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-rates">
+    <div class="card">
+      <h2>Sitting Fee Rates</h2>
+      <p class="hint">Rate per payable sitting by designation. Changes recalculate everything instantly.</p>
+      <div class="toolbar"><button class="btn primary" id="btnAddRateRow">+ Add Designation</button></div>
+      <div class="table-wrap"><table class="grid" id="ratesTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-honorarium">
+    <div class="card">
+      <h2>Honorarium</h2>
+      <p class="hint">Fixed monthly honorarium by designation.</p>
+      <div class="toolbar"><button class="btn primary" id="btnAddHonRow">+ Add Designation</button></div>
+      <div class="table-wrap"><table class="grid" id="honorariumTable"></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-reports">
+    <div class="card no-print">
+      <h2>Report Center</h2>
+      <div class="toolbar">
+        <label class="field">Report Type
+          <select id="reportType">
+            <option value="summary">Monthly Summary</option>
+            <option value="memberwise">Member-wise</option>
+            <option value="datewise">Date-wise</option>
+            <option value="committeewise">Committee-wise</option>
+            <option value="assignment">Committee Assignment</option>
+            <option value="payment">Payment</option>
+            <option value="attendance">Detailed Attendance</option>
+            <option value="consolidated">Consolidated</option>
+          </select>
+        </label>
+        <label class="field">Designation<select id="filterDesignation"></select></label>
+        <label class="field">Committee<select id="filterCommittee"></select></label>
+        <label class="field">Member<select id="filterMember"></select></label>
+        <label class="field">Ward<select id="filterWard"></select></label>
+        <button class="btn primary" id="btnApplyFilter">Apply</button>
+        <button class="btn ghost" id="btnClearFilter">Clear</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn accent" id="btnGenReport">Generate / Preview</button>
+        <button class="btn" id="btnPrintReport">🖨 Print</button>
+        <button class="btn" id="btnPdfReport">Export PDF</button>
+        <button class="btn" id="btnExcelReport">Export Excel</button>
+      </div>
+    </div>
+    <div class="card" id="reportCard">
+      <div id="reportOutput"><p class="hint">Choose a report type and click “Generate / Preview”.</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>General</h2>
+      <div class="field-grid" style="max-width:440px">
+        <label class="field">Panchayat Name<input type="text" id="setPanchayat"></label>
+        <label class="field">Report Subtitle<input type="text" id="setSubtitle"></label>
+        <label class="field">Font
+          <select id="setFont">
+            <option value="Inter">English (Inter)</option>
+            <option value="Noto Sans Malayalam">Malayalam (Noto Sans Malayalam)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sitting Fee Limit</h2>
+      <div class="field-grid" style="max-width:440px">
+        <label class="field">Maximum payable sittings per member per month <small>(0 = no limit)</small><input type="number" id="setMaxSittings" min="0" step="1"></label>
+        <label class="field">Limit applies to
+          <select id="setCapScope">
+            <option value="all">All meetings (general + standing committees)</option>
+            <option value="standing">Standing committee meetings only</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint ml">ഒരു മെമ്പർക്ക് പരിധിയിൽ കൂടുതൽ അറ്റൻഡൻസ് ഉണ്ടെങ്കിൽ, തീയതി ക്രമത്തിൽ ആദ്യത്തെ പരിധി വരെ മാത്രമേ തുക ലഭിക്കൂ; പിന്നീട് വരുന്നവയ്ക്ക് തുക ലഭിക്കില്ല.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="btnSaveSettings">Save Settings</button></div>
+    </div>
+    <div class="card">
+      <h2>Attendance Status Options</h2>
+      <p class="hint">Codes used for marking attendance, and whether each counts as a sitting.</p>
+      <div class="toolbar"><button class="btn primary" id="btnAddStatus">+ Add Status</button></div>
+      <div class="table-wrap"><table class="grid" id="statusTable"></table></div>
+    </div>
+    <div class="card" id="syncCard">
+      <h2>Cloud Sync <span class="chip grey" id="syncChip">Not connected</span></h2>
+      <p class="hint">Share the same data across phones and computers. Enter the sync key once on each device — no username or password screen. Without the key, nobody can read or change the cloud data.</p>
+      <div class="field-grid" style="max-width:440px">
+        <label class="field">Sync key<input type="text" id="syncKeyInput" autocomplete="off" placeholder="Paste the sync key"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="btnSyncConnect">Connect</button>
+        <button class="btn" id="btnSyncNow">Sync now</button>
+        <button class="btn danger" id="btnSyncDisconnect">Disconnect this device</button>
+      </div>
+      <p class="hint" id="syncDetail" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>Data Safety</h2>
+      <div class="toolbar">
+        <button class="btn danger" id="btnClearAttendance">Clear Attendance (this period)</button>
+        <button class="btn danger" id="btnClearAllData">Reset to Sample Data</button>
+      </div>
+      <p class="hint">Data is saved in this browser only (works offline once installed). Use <b>Backup</b> regularly and before clearing browser data.</p>
+    </div>
+  </section>
+
+</main>
+<footer class="app-foot no-print">Kavanur Grama Panchayat — Sitting Fee &amp; Honorarium Management · data stored locally in this browser</footer>
+</div>
+
+<div class="modal-overlay no-print" id="modalOverlay"><div class="modal" id="modalBox"></div></div>
+<div class="toast-wrap no-print" id="toastWrap"></div>
+
+<script>
+/* =========================================================================
+   KAVANUR GRAMA PANCHAYAT — SITTING FEE & HONORARIUM MANAGEMENT (v2)
+   Self-contained web app. No server, no build step.
+   Rules:
+   1. Standing-committee meetings: attendance only for members assigned to
+      that committee + the President.
+   2. A member's payable sittings are capped (default 5 / month). Sittings are
+      counted in date order; those beyond the cap are recorded but unpaid.
+   ========================================================================= */
+const STORAGE_KEY = 'kavanur_sfhms_v2';
+const OLD_KEY = 'kavanur_sfhms_v1';
+const $ = id => document.getElementById(id);
+
+const SEED = {
+  period:'2026-08', periodLabel:'August 2026',
+  members:[
+    ['SUBAIDA K','President'],['USMAN PV','Vice President'],['SHYNI GOPALAN','Standing Committee Chairperson'],
+    ['HASEENA M P','Standing Committee Chairperson'],['ABDULSALAM P','Standing Committee Chairperson'],['SHARAFUDHEEN','Member'],
+    ['SHEREENA T T','Member'],['CHANDRASHEKHARAN A K','Member'],['JAFAR AP','Member'],['FOUSIYA PANOLI','Member'],['SEENA','Member'],
+    ['SHREEJITH','Member'],['ALAVIKUTTY','Member'],['P K SAIDALAVI','Member'],['SAHLA K','Member'],['JAMEELA M','Member'],
+    ['SHAHINA M','Member'],['SHAFEEK V P','Member'],['SHEEBA O','Member'],['MUHAMMED ALI A P','Member'],['SANDYA M','Member'],
+    ['RAMLATH K C','Member'],['MANOJ','Member']
+  ],
+  dates:[["d_D","2026-08-05","GEN"],["d_E","2026-08-10","GEN"],["d_F","2026-08-29","GEN"],["d_G","2026-08-31","GEN"],["d_H","2026-08-04","DSC"],["d_I","2026-08-31","DSC"],["d_J","2025-07-19","DSC"],["d_N","2026-08-20","HE"],["d_O","2026-08-06","WF"],["d_Q","2026-08-31","WF"]],
+  attendance:{"m1":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m2":{"d_D":"A","d_E":"C","d_F":"C","d_G":"C"},"m3":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m4":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m5":{"d_D":"A","d_E":"A","d_F":"C","d_O":"A","d_Q":"A"},"m6":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m7":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m8":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m9":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m10":{"d_D":"A","d_E":"A","d_F":"C","d_G":"A"},"m11":{"d_D":"A","d_E":"A","d_F":"C","d_N":"A"},"m12":{"d_D":"C","d_E":"A","d_F":"A","d_N":"A"},"m13":{"d_D":"C","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m14":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m15":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m16":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m17":{"d_D":"A","d_E":"C","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m18":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m19":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m20":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m21":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m22":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m23":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"}}
+};
+
+/* ---------------- Utility ---------------- */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function uid(p){ return p+'_'+Math.random().toString(36).slice(2,9); }
+function fmtCurrency(n){ n=Number(n)||0; return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(iso){ if(!iso) return ''; const d=new Date(iso+'T00:00:00'); return isNaN(d)?iso:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg,type){
+  const el=document.createElement('div'); el.className='toast'+(type?' '+type:''); el.textContent=msg; $('toastWrap').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},2800);
+}
+function periodKeyFromLabel(mn,y){ return y+'-'+String(MONTHS.indexOf(mn)+1).padStart(2,'0'); }
+function labelFromPeriodKey(k){ const [y,m]=k.split('-').map(Number); return MONTHS[m-1]+' '+y; }
+function wardCmp(a,b){ return String(a||'').localeCompare(String(b||''),undefined,{numeric:true}); }
+
+/* ---------------- Data layer ---------------- */
+let STATE=null;
+
+function inferAssignments(s){
+  s.members.forEach(m=>{
+    if(m.committeeId || isPresident(m)) return;
+    const tally={};
+    Object.values(s.periods).forEach(p=>{
+      const att=p.attendance[m.id]||{};
+      p.dates.forEach(d=>{
+        const c=s.committees.find(x=>x.id===d.committee);
+        if(c && c.type==='standing' && att[d.id]) tally[c.id]=(tally[c.id]||0)+1;
+      });
+    });
+    const best=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0];
+    if(best) m.committeeId=best[0];
+  });
+}
+
+function buildSeedState(){
+  const members=SEED.members.map((m,i)=>({id:'m'+(i+1),slNo:i+1,name:m[0],ward:'',designation:m[1],committeeId:''}));
+  const attendance={}; members.forEach(m=>attendance[m.id]=Object.assign({},SEED.attendance[m.id]||{}));
+  const s={
+    meta:{panchayatName:'KAVANUR GRAMA PANCHAYAT',subtitle:'Sitting Fee & Honorarium Management System',currentPeriod:SEED.period,font:'Inter',maxPaidSittings:5,capScope:'all'},
+    statuses:[{code:'A',label:'Attended',counts:true},{code:'C',label:'Committee',counts:true},{code:'P',label:'Present',counts:true},{code:'',label:'Not Attended (blank)',counts:false}],
+    committees:[
+      {id:'GEN',name:'General Sitting',short:'General',type:'general'},
+      {id:'DSC',name:'Development Standing Committee',short:'DSC',type:'standing'},
+      {id:'HE',name:'Health & Education Standing Committee',short:'H&E S.C.',type:'standing'},
+      {id:'WF',name:'Welfare Standing Committee',short:'W/F',type:'standing'}
+    ],
+    rates:{'President':250,'Vice President':250,'Standing Committee Chairperson':250,'Member':200},
+    honorarium:{'President':14200,'Vice President':11600,'Standing Committee Chairperson':9200,'Member':8000},
+    members,
+    periods:{[SEED.period]:{label:SEED.periodLabel,dates:SEED.dates.map((d,i)=>({id:d[0],date:d[1],committee:d[2],order:i})),attendance}},
+    notes:[
+      'Imported from the original August 2026 sheet. Ward numbers were not in the sheet — please enter them under Members.',
+      'Standing-committee assignments were inferred from who attended which committee in the sheet (e.g. each Chairperson → their own committee). Please review them under Committees.',
+      'One DSC meeting is dated 19 Jul 2025 in the original sheet — probably a typo for an August 2026 date. Fix it under Dates; it affects which sittings fall within the payment limit.',
+      'Original column T (“Total Rs.”) was inconsistent / had a stray =SUM(T6:T23) formula and was not carried forward. Four unused date columns (K, L, M, P) were not imported.',
+      'Designation spellings (“PRESIDENT”, “Vice ”, “S.C.C”) were normalised.'
+    ],
+    filters:{designation:'',committee:'',member:'',ward:''}
+  };
+  inferAssignments(s);
+  return s;
+}
+
+function normalizeState(s){
+  s.meta=s.meta||{};
+  if(s.meta.maxPaidSittings===undefined) s.meta.maxPaidSittings=5;
+  if(!s.meta.capScope) s.meta.capScope='all';
+  s.committees.forEach(c=>{ if(!c.type) c.type=(c.id==='GEN')?'general':'standing'; });
+  const needInfer=s.members.some(m=>m.committeeId===undefined);
+  s.members.forEach(m=>{ if(m.ward===undefined) m.ward=''; if(m.committeeId===undefined) m.committeeId=''; });
+  if(needInfer) inferAssignments(s);
+  if(!s.notes) s.notes=s.discrepancies||[];
+  delete s.discrepancies;
+  s.filters=Object.assign({designation:'',committee:'',member:'',ward:''},s.filters||{});
+  Object.values(s.periods).forEach(p=>p.dates.forEach((d,i)=>{ if(d.order===undefined) d.order=i; }));
+  return s;
+}
+function loadState(){
+  try{
+    let raw=localStorage.getItem(STORAGE_KEY);
+    if(raw) return normalizeState(JSON.parse(raw));
+    raw=localStorage.getItem(OLD_KEY);
+    if(raw){ const s=normalizeState(JSON.parse(raw)); s.notes.unshift('Your data from the earlier version was carried over. Please review ward numbers and committee assignments.'); return s; }
+  }catch(e){ console.warn('Could not read saved data, reseeding.',e); }
+  return buildSeedState();
+}
+function saveLocal(){
+  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(STATE)); }
+  catch(e){ toast('Could not save: '+e.message,'err'); }
+}
+/* saveState = save in this browser, then queue a cloud push (if connected and data really changed) */
+function saveState(){ saveLocal(); queuePush(); }
+
+/* =========================================================================
+   CLOUD SYNC (Supabase) — optional. Access is through two database functions
+   that require the shared sync key; the tables themselves are not readable
+   by the public key.
+   ========================================================================= */
+const SUPABASE_URL='__SUPABASE_URL__';
+const SUPABASE_KEY='__SUPABASE_KEY__';
+const SYNC_KEY_LS='kavanur_sync_v1';
+let SYNC={key:'',version:0,lastJson:'',dirty:false,busy:false,status:'off',detail:'',timer:null};
+
+function cloudJson(){
+  const c=JSON.parse(JSON.stringify(STATE)); delete c.filters; if(c.meta) delete c.meta.currentPeriod;
+  return JSON.stringify(c);
+}
+function loadSyncCfg(){ try{ const o=JSON.parse(localStorage.getItem(SYNC_KEY_LS)||'null'); if(o&&o.key){ SYNC.key=o.key; SYNC.version=o.version||0; SYNC.lastJson=o.lastJson||''; SYNC.dirty=!!o.dirty; } }catch(e){} }
+function saveSyncCfg(){ try{ localStorage.setItem(SYNC_KEY_LS,JSON.stringify({key:SYNC.key,version:SYNC.version,lastJson:SYNC.lastJson,dirty:SYNC.dirty})); }catch(e){} }
+function setSyncStatus(s,detail){
+  SYNC.status=s; SYNC.detail=detail||'';
+  const map={off:['☁ Not connected','grey'],ok:['☁ Synced','' ],busy:['☁ Syncing…','gold'],pending:['☁ Waiting to sync','gold'],offline:['☁ Offline — will sync','gold'],err:['☁ Sync problem','red']};
+  const m=map[s]||map.off, b=$('syncBadge'); if(b) b.textContent=m[0];
+  const chip=$('syncChip'); if(chip){ chip.textContent=m[0].replace('☁ ',''); chip.className='chip '+m[1]; }
+  const d=$('syncDetail'); if(d) d.textContent=SYNC.detail;
+}
+async function rpc(fn,body){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){ let m=''; try{ m=(await r.json()).message||''; }catch(e){} throw new Error(m||('HTTP '+r.status)); }
+  return r.json();
+}
+function adoptRemote(remote,version){
+  const keepFilters=STATE.filters, keepPeriod=STATE.meta.currentPeriod;
+  const ns=normalizeState(remote); ns.filters=keepFilters;
+  ns.meta.currentPeriod=ns.periods[keepPeriod]?keepPeriod:Object.keys(ns.periods).sort().pop();
+  STATE=ns; saveLocal(); SYNC.version=version; SYNC.lastJson=cloudJson(); SYNC.dirty=false; saveSyncCfg();
+  renderHeader(); if(!$('modalOverlay').classList.contains('open')) refreshActive();
+}
+async function syncPull(opts){
+  opts=opts||{};
+  if(!SYNC.key||SYNC.busy) return; SYNC.busy=true;
+  try{
+    setSyncStatus('busy');
+    const res=await rpc('kavanur_pull',{p_key:SYNC.key});
+    if(!res||res.empty){ // nothing in cloud yet → upload this device's data
+      SYNC.busy=false; SYNC.version=0; await syncPush(true); return;
+    }
+    if(res.version>SYNC.version){
+      if(SYNC.dirty && cloudJson()!==SYNC.lastJson){
+        SYNC.busy=false; setSyncStatus('err','Cloud has newer changes and this device also has unsynced changes.'); askConflict(res); return;
+      }
+      adoptRemote(res.data,res.version);
+      if(opts.announce) toast('Loaded latest data from the cloud.','ok');
+    } else if(cloudJson()!==SYNC.lastJson){ SYNC.dirty=true; saveSyncCfg(); SYNC.busy=false; await syncPush(); return; }
+    SYNC.busy=false; setSyncStatus('ok','Last synced '+new Date().toLocaleTimeString('en-IN')+' · version '+SYNC.version);
+  }catch(e){
+    SYNC.busy=false;
+    if(/invalid sync key/i.test(e.message)) setSyncStatus('err','The sync key is wrong. Re-enter it in Settings → Cloud Sync.');
+    else setSyncStatus(navigator.onLine?'err':'offline',navigator.onLine?('Could not reach the cloud: '+e.message):'No internet — changes are kept on this device and will upload automatically.');
+  }
+}
+async function syncPush(force){
+  if(!SYNC.key||SYNC.busy) return; SYNC.busy=true;
+  try{
+    setSyncStatus('busy');
+    const payload=JSON.parse(cloudJson());
+    const res=await rpc('kavanur_push',{p_key:SYNC.key,p_data:payload,p_base_version:SYNC.version});
+    if(res.ok){ SYNC.version=res.version; SYNC.lastJson=cloudJson(); SYNC.dirty=false; saveSyncCfg(); SYNC.busy=false; setSyncStatus('ok','Last synced '+new Date().toLocaleTimeString('en-IN')+' · version '+SYNC.version); }
+    else { SYNC.busy=false; const cur=await rpc('kavanur_pull',{p_key:SYNC.key}); setSyncStatus('err','Someone else changed the data in the cloud.'); askConflict(cur); }
+  }catch(e){
+    SYNC.busy=false;
+    if(/invalid sync key/i.test(e.message)) setSyncStatus('err','The sync key is wrong. Re-enter it in Settings → Cloud Sync.');
+    else setSyncStatus(navigator.onLine?'err':'offline',navigator.onLine?('Upload failed: '+e.message):'No internet — changes are kept on this device and will upload automatically.');
+  }
+}
+function askConflict(remote){
+  openModal(`<h3>Data changed in two places</h3>
+    <p>The cloud copy (version ${remote.version}) was changed by another device, and this device also has changes that were not uploaded yet.</p>
+    <p class="hint">Tip: tap “Backup” first if you are unsure — nothing is lost until you choose.</p>
+    <div class="actions" style="flex-wrap:wrap">
+      <button class="btn" id="cfUseCloud">Use cloud version (discard my unsynced changes)</button>
+      <button class="btn danger" id="cfUseMine">Overwrite cloud with my version</button>
+    </div>`);
+  $('cfUseCloud').onclick=()=>{ closeModal(); adoptRemote(remote.data,remote.version); setSyncStatus('ok','Loaded the cloud version.'); toast('Cloud version loaded.','ok'); };
+  $('cfUseMine').onclick=()=>{ closeModal(); SYNC.version=remote.version; saveSyncCfg(); SYNC.dirty=true; syncPush(); };
+}
+function queuePush(){
+  if(!SYNC.key) return;
+  if(cloudJson()===SYNC.lastJson) return;
+  SYNC.dirty=true; saveSyncCfg(); setSyncStatus('pending');
+  clearTimeout(SYNC.timer); SYNC.timer=setTimeout(syncPush,1500);
+}
+function syncInit(){
+  /* Cloud sync stays hidden until SUPABASE_URL / SUPABASE_KEY above are filled in (see README.txt). */
+  if(SUPABASE_URL.indexOf('__')===0){ $('syncBadge').style.display='none'; $('syncCard').style.display='none'; return; }
+  loadSyncCfg();
+  if(SYNC.key){ $('syncKeyInput').value=SYNC.key; setSyncStatus('busy'); syncPull(); } else setSyncStatus('off','Not connected. Data is saved in this browser only.');
+  setInterval(()=>{ if(SYNC.key&&!SYNC.dirty&&document.visibilityState==='visible') syncPull(); },30000);
+  window.addEventListener('online',()=>{ if(SYNC.key) (SYNC.dirty?syncPush():syncPull()); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&SYNC.key) (SYNC.dirty?syncPush():syncPull()); });
+  $('syncBadge').onclick=()=>showTab('settings');
+  $('btnSyncConnect').onclick=async()=>{
+    const k=$('syncKeyInput').value.trim(); if(!k){toast('Enter the sync key first.','err');return;}
+    SYNC.key=k; SYNC.version=0; SYNC.lastJson=''; SYNC.dirty=false; saveSyncCfg(); SYNC.busy=false;
+    try{
+      setSyncStatus('busy');
+      const res=await rpc('kavanur_pull',{p_key:k});
+      if(res&&!res.empty){
+        confirmDialog('The cloud already has data (version '+res.version+'). Load it onto this device? Data currently in this browser will be replaced. (Use Backup first if you want to keep it.)',()=>{ adoptRemote(res.data,res.version); setSyncStatus('ok','Connected. Last synced '+new Date().toLocaleTimeString('en-IN')); toast('Connected and loaded cloud data.','ok'); });
+        setSyncStatus('ok','Key accepted.');
+      } else { await syncPush(true); toast('Connected. This device’s data was uploaded.','ok'); }
+    }catch(e){ SYNC.key=''; saveSyncCfg(); setSyncStatus('err',/invalid sync key/i.test(e.message)?'That sync key is not correct.':'Could not connect: '+e.message); toast('Could not connect.','err'); }
+  };
+  $('btnSyncNow').onclick=()=>{ if(!SYNC.key){toast('Not connected.','err');return;} (SYNC.dirty?syncPush():syncPull({announce:true})); };
+  $('btnSyncDisconnect').onclick=()=>confirmDialog('Disconnect this device from the cloud? Data stays on this device and the cloud copy is not deleted.',()=>{
+    SYNC={key:'',version:0,lastJson:'',dirty:false,busy:false,status:'off',detail:'',timer:null}; localStorage.removeItem(SYNC_KEY_LS); $('syncKeyInput').value=''; setSyncStatus('off','Not connected. Data is saved in this browser only.'); toast('Disconnected.','ok');
+  });
+}
+
+/* ---------------- Rules & calculation engine ---------------- */
+function currentPeriod(){ return STATE.periods[STATE.meta.currentPeriod]; }
+function countingStatuses(){ return new Set(STATE.statuses.filter(s=>s.counts).map(s=>s.code)); }
+function committeeById(id){ return STATE.committees.find(c=>c.id===id); }
+function isStanding(cid){ const c=committeeById(cid); return !!c && c.type==='standing'; }
+function isPresident(m){ return String(m.designation||'').trim().toLowerCase()==='president'; }
+function standingCommittees(){ return STATE.committees.filter(c=>c.type==='standing'); }
+function sortedDates(p){ return p.dates.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.order-b.order); }
+
+/* Rule 1 — who may be marked in a given meeting */
+function isEligible(m,d){
+  const c=committeeById(d.committee);
+  if(!c || c.type!=='standing') return true;
+  return isPresident(m) || m.committeeId===c.id;
+}
+
+/* Rule 2 — payment limit. Returns per-date status: paid | unpaid | invalid */
+function sittingBreakdown(m,pk){
+  pk=pk||STATE.meta.currentPeriod;
+  const p=STATE.periods[pk]; const res={byDate:{},attended:0,paid:0,unpaid:0,invalid:0};
+  if(!p) return res;
+  const counting=countingStatuses(), att=p.attendance[m.id]||{};
+  const cap=Math.max(0,Number(STATE.meta.maxPaidSittings)||0), scope=STATE.meta.capScope;
+  let capCount=0;
+  sortedDates(p).forEach(d=>{
+    const v=att[d.id]; if(!v || !counting.has(v)) return;
+    if(!isEligible(m,d)){ res.byDate[d.id]='invalid'; res.invalid++; return; }
+    res.attended++;
+    const applies=(scope==='all') || isStanding(d.committee);
+    if(applies && cap>0 && capCount>=cap){ res.byDate[d.id]='unpaid'; res.unpaid++; return; }
+    if(applies) capCount++;
+    res.byDate[d.id]='paid'; res.paid++;
+  });
+  return res;
+}
+function rateFor(d){ return Number(STATE.rates[d])||0; }
+function honorariumFor(d){ return Number(STATE.honorarium[d])||0; }
+function computeMemberRow(m,pk){
+  const b=sittingBreakdown(m,pk), rate=rateFor(m.designation), hon=honorariumFor(m.designation);
+  const stfee=b.paid*rate;
+  return {b,totalNo:b.attended,paid:b.paid,unpaid:b.unpaid,invalid:b.invalid,rate,stfee,honorarium:hon,total:stfee+hon};
+}
+function computeAllMembers(pk){ return STATE.members.map(m=>({member:m,calc:computeMemberRow(m,pk)})); }
+function periodTotals(pk){
+  return computeAllMembers(pk).reduce((a,r)=>{
+    a.members++; a.sittings+=r.calc.totalNo; a.paid+=r.calc.paid; a.unpaid+=r.calc.unpaid;
+    a.stfee+=r.calc.stfee; a.honorarium+=r.calc.honorarium; a.total+=r.calc.total; return a;
+  },{members:0,sittings:0,paid:0,unpaid:0,stfee:0,honorarium:0,total:0});
+}
+function committeeLabel(m){
+  if(isPresident(m)) return 'All (President)';
+  const c=committeeById(m.committeeId); return c?c.short:'—';
+}
+function eligibleCount(d){ return STATE.members.filter(m=>isEligible(m,d)).length; }
+
+function liveWarnings(){
+  const p=currentPeriod(), pk=STATE.meta.currentPeriod, out=[];
+  const cap=Number(STATE.meta.maxPaidSittings)||0;
+  STATE.members.forEach(m=>{
+    const b=sittingBreakdown(m);
+    if(b.unpaid) out.push({level:'red',text:`${m.name}: ${b.attended} sittings recorded, limit is ${cap} — ${b.unpaid} sitting${b.unpaid>1?'s':''} will not be paid.`});
+    if(b.invalid) out.push({level:'warn',text:`${m.name}: ${b.invalid} attendance mark${b.invalid>1?'s':''} in standing committee meeting(s) they are not assigned to — ignored in calculation. Clear or fix the assignment.`});
+  });
+  p.dates.forEach(d=>{ if(!String(d.date).startsWith(pk)) out.push({level:'warn',text:`Date ${fmtDate(d.date)} (${(committeeById(d.committee)||{}).short||'?'}) is outside ${p.label}. Check for a typo.`}); });
+  standingCommittees().forEach(c=>{
+    if(!STATE.members.some(m=>m.committeeId===c.id)) out.push({level:'warn',text:`${c.name} has no assigned members.`});
+  });
+  const noWard=STATE.members.filter(m=>!String(m.ward||'').trim()).length;
+  if(noWard) out.push({level:'info',text:`${noWard} member${noWard>1?'s have':' has'} no ward number yet (Members → Edit).`});
+  return out;
+}
+
+/* ---------------- Filters ---------------- */
+function filteredMembers(){
+  let list=STATE.members.slice(); const f=STATE.filters, p=currentPeriod();
+  if(f.designation) list=list.filter(m=>m.designation===f.designation);
+  if(f.member) list=list.filter(m=>m.id===f.member);
+  if(f.ward) list=list.filter(m=>String(m.ward)===f.ward);
+  if(f.committee){
+    const ids=new Set(p.dates.filter(d=>d.committee===f.committee).map(d=>d.id));
+    list=list.filter(m=>{ const a=p.attendance[m.id]||{}; return Object.keys(a).some(k=>ids.has(k)&&a[k]); });
+  }
+  return list;
+}
+
+/* =========================================================================
+   RENDERING
+   ========================================================================= */
+const TABS=['dashboard','members','committees','dates','attendance','rates','honorarium','reports','settings'];
+function showTab(tab){
+  TABS.forEach(t=>$('view-'+t).classList.toggle('active',t===tab));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  ({dashboard:renderDashboard,members:renderMembers,committees:renderCommittees,dates:renderDates,attendance:renderAttendance,
+    rates:renderRates,honorarium:renderHonorarium,reports:renderReportFilters,settings:renderSettings})[tab]();
+  window.scrollTo({top:0});
+}
+function renderHeader(){
+  $('hdrPanchayat').textContent=STATE.meta.panchayatName;
+  document.body.style.fontFamily=STATE.meta.font==='Noto Sans Malayalam'?"'Noto Sans Malayalam','Inter',sans-serif":"'Inter','Noto Sans Malayalam',sans-serif";
+  const sel=$('periodSelect'); sel.innerHTML='';
+  Object.keys(STATE.periods).sort().forEach(k=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=STATE.periods[k].label||labelFromPeriodKey(k);
+    if(k===STATE.meta.currentPeriod) o.selected=true; sel.appendChild(o);
+  });
+  syncTopbar();
+}
+function syncTopbar(){ document.documentElement.style.setProperty('--topbar-h',$('topbar').offsetHeight+'px'); }
+window.addEventListener('resize',()=>{ syncTopbar(); if($('view-dashboard').classList.contains('active')) renderDashboard(); });
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const p=currentPeriod(); $('dashPeriodLabel').textContent=p.label;
+  const t=periodTotals();
+  const k=(label,val,cls)=>`<div class="kpi ${cls||''}"><div class="label">${label}</div><div class="value">${val}</div></div>`;
+  $('kpiGrid').innerHTML=k('Members',t.members)+k('Meetings',p.dates.length)+k('Sittings recorded',t.sittings)+k('Payable sittings',t.paid)+
+    k('Unpaid (over limit)',t.unpaid,t.unpaid?'warn':'')+k('Sitting fee',fmtCurrency(t.stfee),'gold')+k('Honorarium',fmtCurrency(t.honorarium),'gold')+k('Total payable',fmtCurrency(t.total),'gold');
+
+  const rows=computeAllMembers();
+  drawBarChart('chartMemberSittings',rows.map(r=>shortName(r.member.name)),rows.map(r=>r.calc.paid),'#0b5d3b');
+  const counting=countingStatuses(), dates=sortedDates(p);
+  drawBarChart('chartDateAttendance',dates.map(d=>fmtDate(d.date)+' '+((committeeById(d.committee)||{}).short||'')),
+    dates.map(d=>STATE.members.filter(m=>{const v=(p.attendance[m.id]||{})[d.id];return v&&counting.has(v)&&isEligible(m,d);}).length),'#1565c0');
+  const dt={}; rows.forEach(r=>{dt[r.member.designation]=(dt[r.member.designation]||0)+r.calc.total;});
+  drawBarChart('chartDesigPayment',Object.keys(dt).map(shortName),Object.values(dt),'#c69a2e');
+  const keys=Object.keys(STATE.periods).sort();
+  drawBarChart('chartMonthlyTrend',keys.map(labelFromPeriodKey),keys.map(x=>periodTotals(x).total),'#6a1b9a');
+
+  const w=liveWarnings(); let h='';
+  if(w.length) h+='<h3>Alerts for this month</h3>'+w.map(x=>`<div class="note ${x.level==='red'?'red':x.level==='info'?'info':''}">${escapeHtml(x.text)}</div>`).join('');
+  if(STATE.notes&&STATE.notes.length){
+    h+=`<div class="row between" style="margin-top:8px"><h3 style="margin:0">Import notes</h3><button class="btn small ghost" onclick="dismissNotes()">Hide notes</button></div>`+
+       STATE.notes.map(x=>`<div class="note info">${escapeHtml(x)}</div>`).join('');
+  }
+  $('warningCard').innerHTML=h||'<h3>Alerts</h3><div class="hint">✅ No issues found for this month.</div>';
+}
+function dismissNotes(){ STATE.notes=[]; saveState(); renderDashboard(); }
+function shortName(n){ return n.length>14?n.slice(0,13)+'…':n; }
+function drawBarChart(id,labels,values,color){
+  const canvas=$(id), dpr=window.devicePixelRatio||1;
+  const cssW=Math.max(260,canvas.parentElement.clientWidth-32), cssH=250;
+  canvas.style.width=cssW+'px'; canvas.style.height=cssH+'px'; canvas.width=cssW*dpr; canvas.height=cssH*dpr;
+  const ctx=canvas.getContext('2d'); if(!ctx) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cssW,cssH);
+  if(!values.length){ctx.fillStyle='#888';ctx.fillText('No data',10,20);return;}
+  const max=Math.max(...values,1), padL=40, padB=62, padT=10, padR=6, cw=cssW-padL-padR, ch=cssH-padT-padB, n=values.length, gap=cw/n, bw=Math.max(6,gap*0.6);
+  ctx.strokeStyle='#dde3e0'; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,padT+ch); ctx.lineTo(padL+cw,padT+ch); ctx.stroke();
+  ctx.fillStyle='#61706a'; ctx.font='10px Inter,sans-serif'; ctx.textAlign='right';
+  for(let i=0;i<=4;i++){ const y=padT+ch-ch*i/4; ctx.fillText(Math.round(max*i/4).toLocaleString('en-IN'),padL-6,y+3); ctx.strokeStyle='#f0f2f1'; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+cw,y); ctx.stroke(); }
+  ctx.fillStyle=color; values.forEach((v,i)=>{ const h=v/max*ch; ctx.fillRect(padL+gap*i+(gap-bw)/2,padT+ch-h,bw,h); });
+  ctx.fillStyle='#1c2622'; ctx.font='9.5px Inter,sans-serif';
+  labels.forEach((l,i)=>{ ctx.save(); ctx.translate(padL+gap*i+gap/2,padT+ch+8); ctx.rotate(n>5?-0.6:0); ctx.textAlign=n>5?'right':'center'; ctx.fillText(l,0,10); ctx.restore(); });
+}
+
+/* ---------- Members ---------- */
+function renderMembers(){
+  const cf=$('memberCommitteeFilter'), cur=cf.value;
+  cf.innerHTML='<option value="">All committees</option><option value="__none">Not assigned</option>'+standingCommittees().map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join('');
+  cf.value=cur||'';
+  const q=($('memberSearch').value||'').toLowerCase(), sortKey=$('memberSort').value;
+  let rows=computeAllMembers();
+  if(q) rows=rows.filter(r=>[r.member.name,r.member.designation,r.member.ward].join(' ').toLowerCase().includes(q));
+  if(cf.value==='__none') rows=rows.filter(r=>!r.member.committeeId&&!isPresident(r.member));
+  else if(cf.value) rows=rows.filter(r=>r.member.committeeId===cf.value||isPresident(r.member));
+  rows.sort((a,b)=>{
+    if(sortKey==='name') return a.member.name.localeCompare(b.member.name);
+    if(sortKey==='ward') return wardCmp(a.member.ward,b.member.ward)||a.member.slNo-b.member.slNo;
+    if(sortKey==='designation') return a.member.designation.localeCompare(b.member.designation);
+    if(sortKey==='total') return b.calc.total-a.calc.total;
+    return a.member.slNo-b.member.slNo;
+  });
+  let h=`<thead><tr><th>SL</th><th>Ward<span class="th-sub ml">വാർഡ്</span></th><th>Name</th><th>Designation</th><th>Standing Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th><th>Actions</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const m=r.member,c=r.calc;
+    h+=`<tr><td class="center">${m.slNo}</td><td class="center">${m.ward?escapeHtml(m.ward):'<span class="hint">—</span>'}</td>
+      <td class="wrap"><b>${escapeHtml(m.name)}</b></td><td>${escapeHtml(m.designation)}</td>
+      <td>${isPresident(m)?'<span class="chip gold">All (President)</span>':(m.committeeId?`<span class="chip">${escapeHtml(committeeLabel(m))}</span>`:'<span class="chip grey">Not assigned</span>')}</td>
+      <td class="num">${c.totalNo}</td><td class="num">${c.paid}</td><td class="num">${c.unpaid?`<span class="chip red">${c.unpaid}</span>`:0}</td>
+      <td class="num">${fmtCurrency(c.rate)}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td>
+      <td class="center"><button class="icon-btn" title="Edit" onclick="openMemberModal('${m.id}')">✏️</button><button class="icon-btn" title="Duplicate" onclick="duplicateMember('${m.id}')">⧉</button><button class="icon-btn" title="Move up" onclick="moveMember('${m.id}',-1)">↑</button><button class="icon-btn" title="Move down" onclick="moveMember('${m.id}',1)">↓</button><button class="icon-btn" title="Delete" onclick="deleteMember('${m.id}')">🗑</button></td></tr>`;
+  });
+  const t=rows.reduce((a,r)=>{a.n+=r.calc.totalNo;a.p+=r.calc.paid;a.u+=r.calc.unpaid;a.s+=r.calc.stfee;a.h+=r.calc.honorarium;a.t+=r.calc.total;return a;},{n:0,p:0,u:0,s:0,h:0,t:0});
+  h+=`</tbody><tfoot><tr><td colspan="5">TOTAL (${rows.length} members)</td><td class="num">${t.n}</td><td class="num">${t.p}</td><td class="num">${t.u}</td><td></td><td class="num">${fmtCurrency(t.s)}</td><td class="num">${fmtCurrency(t.h)}</td><td class="num">${fmtCurrency(t.t)}</td><td></td></tr></tfoot>`;
+  $('membersTable').innerHTML=h;
+}
+function nextSlNo(){ return STATE.members.length?Math.max(...STATE.members.map(m=>m.slNo))+1:1; }
+function resequenceSlNo(){ STATE.members.sort((a,b)=>a.slNo-b.slNo).forEach((m,i)=>m.slNo=i+1); }
+function openMemberModal(id){
+  const m=id?STATE.members.find(x=>x.id===id):null;
+  openModal(`<h3>${m?'Edit':'Add'} Member</h3>
+    <div class="field-grid">
+      <label class="field">Name<input type="text" id="mfName" value="${m?escapeHtml(m.name):''}" placeholder="Full name"></label>
+      <label class="field">Ward <span class="ml">(വാർഡ്)</span><input type="text" id="mfWard" value="${m?escapeHtml(m.ward):''}" placeholder="e.g. 7"></label>
+      <label class="field">Designation<select id="mfDesig">${Object.keys(STATE.rates).map(d=>`<option value="${escapeHtml(d)}" ${m&&m.designation===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}</select></label>
+      <label class="field">Standing Committee <span class="ml">(സ്റ്റാൻഡിംഗ് കമ്മിറ്റി)</span>
+        <select id="mfComm"><option value="">— Not assigned —</option>${standingCommittees().map(c=>`<option value="${c.id}" ${m&&m.committeeId===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}</select>
+        <small>The President can attend every standing committee without assignment.</small></label>
+    </div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveMember('${id||''}')">Save</button></div>`);
+}
+function saveMember(id){
+  const name=$('mfName').value.trim(), ward=$('mfWard').value.trim(), desig=$('mfDesig').value, comm=$('mfComm').value;
+  if(!name){toast('Name is required.','err');return;}
+  if(!desig){toast('Designation is required.','err');return;}
+  if(id){ const m=STATE.members.find(x=>x.id===id); Object.assign(m,{name,ward,designation:desig,committeeId:comm}); }
+  else { const nm={id:uid('m'),slNo:nextSlNo(),name,ward,designation:desig,committeeId:comm}; STATE.members.push(nm); Object.values(STATE.periods).forEach(p=>p.attendance[nm.id]={}); }
+  saveState(); closeModal(); refreshActive(); toast('Member saved.','ok');
+}
+function duplicateMember(id){
+  const m=STATE.members.find(x=>x.id===id); if(!m) return;
+  const c=Object.assign({},m,{id:uid('m'),slNo:nextSlNo(),name:m.name+' (copy)'});
+  STATE.members.push(c); Object.values(STATE.periods).forEach(p=>p.attendance[c.id]=Object.assign({},p.attendance[m.id]));
+  saveState(); renderMembers(); toast('Member duplicated.','ok');
+}
+function moveMember(id,dir){
+  STATE.members.sort((a,b)=>a.slNo-b.slNo);
+  const i=STATE.members.findIndex(m=>m.id===id), j=i+dir; if(j<0||j>=STATE.members.length) return;
+  const t=STATE.members[i].slNo; STATE.members[i].slNo=STATE.members[j].slNo; STATE.members[j].slNo=t;
+  saveState(); renderMembers();
+}
+function deleteMember(id){
+  const m=STATE.members.find(x=>x.id===id);
+  confirmDialog(`Delete member "${m.name}"? They will be removed from all reports and calculations. This cannot be undone.`,()=>{
+    STATE.members=STATE.members.filter(x=>x.id!==id); Object.values(STATE.periods).forEach(p=>delete p.attendance[id]);
+    resequenceSlNo(); saveState(); renderMembers(); toast('Member deleted.','ok');
+  });
+}
+$('btnClearMembers').onclick=()=>confirmDialog('Clear ALL members? Attendance history for all periods will also be cleared. This cannot be undone.',()=>{
+  STATE.members=[]; Object.values(STATE.periods).forEach(p=>p.attendance={}); saveState(); renderMembers(); toast('All members cleared.','ok');
+});
+$('btnAddMember').onclick=()=>openMemberModal(null);
+$('memberSearch').oninput=renderMembers; $('memberSort').onchange=renderMembers; $('memberCommitteeFilter').onchange=renderMembers;
+
+/* ---------- Committees & assignment ---------- */
+function renderCommittees(){
+  let cards='';
+  STATE.committees.forEach(c=>{
+    const standing=c.type==='standing', assigned=STATE.members.filter(m=>m.committeeId===c.id&&!isPresident(m)).sort((a,b)=>a.slNo-b.slNo);
+    cards+=`<div class="ccard"><div class="row between"><h3>${escapeHtml(c.short)}</h3><span class="chip ${standing?'':'gold'}">${standing?'Standing':'General'}</span></div>
+      <div class="hint">${escapeHtml(c.name)}</div>`;
+    if(standing){
+      cards+=`<div class="names">${assigned.length?assigned.map(m=>`<div><span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· Ward ${escapeHtml(m.ward)}</span>`:''}</span><button class="icon-btn" title="Remove from committee" onclick="assignMember('${m.id}','')">✕</button></div>`).join(''):'<div class="hint">No members assigned</div>'}</div>
+        <div class="hint">${assigned.length} assigned + President</div>`;
+    } else cards+=`<div class="names"><div class="hint">Open to all members — no assignment needed.</div></div>`;
+    cards+=`<div class="row" style="margin-top:8px">${standing?`<button class="btn small primary" onclick="openAssignModal('${c.id}')">Assign members</button>`:''}<button class="btn small" onclick="openCommitteeModal('${c.id}')">Edit</button><button class="btn small danger" onclick="deleteCommittee('${c.id}')">Delete</button></div></div>`;
+  });
+  $('committeeCards').innerHTML=cards;
+
+  const opts=standingCommittees();
+  let h='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th style="min-width:230px">Standing Committee</th></tr></thead><tbody>';
+  STATE.members.slice().sort((a,b)=>a.slNo-b.slNo).forEach(m=>{
+    h+=`<tr><td class="center">${m.slNo}</td><td class="center">${m.ward?escapeHtml(m.ward):'—'}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td>`+
+      (isPresident(m)?'<span class="chip gold">All standing committees (President)</span>':
+        `<select onchange="assignMember('${m.id}',this.value)"><option value="">— Not assigned —</option>${opts.map(c=>`<option value="${c.id}" ${m.committeeId===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}</select>`)+'</td></tr>';
+  });
+  $('assignTable').innerHTML=h+'</tbody>';
+}
+function assignMember(mid,cid){
+  const m=STATE.members.find(x=>x.id===mid); if(!m) return;
+  m.committeeId=cid; saveState(); renderCommittees();
+  const b=sittingBreakdown(m);
+  toast(b.invalid?`${m.name}: ${b.invalid} existing mark(s) now fall outside the assigned committee.`:'Assignment saved.',b.invalid?'err':'ok');
+}
+function openAssignModal(cid){
+  const c=committeeById(cid);
+  openModal(`<h3>Assign members — ${escapeHtml(c.short)}</h3>
+    <p class="hint">Tick members for this committee. A member belongs to one standing committee, so ticking someone moves them from their current one. The President needs no assignment.</p>
+    <div class="check-list">${STATE.members.filter(m=>!isPresident(m)).sort((a,b)=>a.slNo-b.slNo).map(m=>{
+      const other=m.committeeId&&m.committeeId!==cid?committeeById(m.committeeId):null;
+      return `<label><input type="checkbox" value="${m.id}" ${m.committeeId===cid?'checked':''}> <span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· Ward ${escapeHtml(m.ward)}</span>`:''}${other?` <span class="chip grey">${escapeHtml(other.short)}</span>`:''}</span></label>`;}).join('')}</div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveAssign('${cid}')">Save</button></div>`);
+}
+function saveAssign(cid){
+  const checked=new Set([...document.querySelectorAll('#modalBox .check-list input:checked')].map(i=>i.value));
+  STATE.members.forEach(m=>{ if(isPresident(m)) return; if(checked.has(m.id)) m.committeeId=cid; else if(m.committeeId===cid) m.committeeId=''; });
+  saveState(); closeModal(); renderCommittees(); toast('Assignments saved.','ok');
+}
+function openCommitteeModal(id){
+  const c=id?committeeById(id):null;
+  openModal(`<h3>${c?'Edit':'Add'} Committee</h3><div class="field-grid">
+    <label class="field">Short name<input type="text" id="cfShort" value="${c?escapeHtml(c.short):''}"></label>
+    <label class="field">Full name<input type="text" id="cfName" value="${c?escapeHtml(c.name):''}"></label>
+    <label class="field">Type<select id="cfType"><option value="standing" ${c&&c.type==='standing'?'selected':''}>Standing committee (restricted attendance)</option><option value="general" ${c&&c.type==='general'?'selected':''}>General (open to all)</option></select></label></div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveCommittee('${id||''}')">Save</button></div>`);
+}
+function saveCommittee(id){
+  const short=$('cfShort').value.trim(), name=$('cfName').value.trim(), type=$('cfType').value;
+  if(!short||!name){toast('Both names are required.','err');return;}
+  if(id){ const c=committeeById(id); Object.assign(c,{short,name,type}); if(type==='general') STATE.members.forEach(m=>{if(m.committeeId===id)m.committeeId='';}); }
+  else STATE.committees.push({id:uid('c'),short,name,type});
+  saveState(); closeModal(); renderCommittees(); toast('Committee saved.','ok');
+}
+function deleteCommittee(id){
+  const used=Object.values(STATE.periods).some(p=>p.dates.some(d=>d.committee===id));
+  confirmDialog(used?'Meetings use this committee. Deleting it will reassign those meetings to General Sitting and unassign its members. Continue?':'Delete this committee and unassign its members?',()=>{
+    const gen=STATE.committees.find(c=>c.type==='general'&&c.id!==id);
+    STATE.committees=STATE.committees.filter(c=>c.id!==id);
+    STATE.members.forEach(m=>{if(m.committeeId===id)m.committeeId='';});
+    Object.values(STATE.periods).forEach(p=>p.dates.forEach(d=>{if(d.committee===id)d.committee=gen?gen.id:'';}));
+    saveState(); renderCommittees(); toast('Committee deleted.','ok');
+  });
+}
+$('btnAddCommittee').onclick=()=>openCommitteeModal(null);
+
+/* ---------- Dates ---------- */
+function renderDates(){
+  const p=currentPeriod(), pk=STATE.meta.currentPeriod; $('datesPeriodLabel').textContent=p.label;
+  $('newDateCommittee').innerHTML=STATE.committees.map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join('');
+  const counting=countingStatuses();
+  let h='<thead><tr><th>#</th><th>Date</th><th>Meeting</th><th>Eligible members</th><th>Marked</th><th>Actions</th></tr></thead><tbody>';
+  sortedDates(p).forEach((d,i)=>{
+    const c=committeeById(d.committee), out=!String(d.date).startsWith(pk);
+    const marked=STATE.members.filter(m=>{const v=(p.attendance[m.id]||{})[d.id];return v&&counting.has(v)&&isEligible(m,d);}).length;
+    h+=`<tr><td class="center">${i+1}</td><td>${fmtDate(d.date)} ${out?'<span class="chip red" title="Outside this month">check date</span>':''}</td>
+      <td>${c?`<span class="chip ${c.type==='standing'?'':'gold'}">${escapeHtml(c.short)}</span>`:'—'}</td><td class="center">${eligibleCount(d)}${c&&c.type==='standing'?' <span class="hint">(assigned + President)</span>':''}</td><td class="center">${marked}</td>
+      <td class="center"><button class="icon-btn" onclick="openDateModal('${d.id}')">✏️</button><button class="icon-btn" onclick="deleteDate('${d.id}')">🗑</button></td></tr>`;
+  });
+  $('datesTable').innerHTML=h+'</tbody>';
+  const mi=$('newDateInput'); mi.min=pk+'-01'; mi.max=pk+'-31';
+}
+$('btnAddDate').onclick=()=>{
+  const dt=$('newDateInput').value, c=$('newDateCommittee').value;
+  if(!dt){toast('Pick a date first.','err');return;}
+  const add=()=>{ const p=currentPeriod(); p.dates.push({id:uid('d'),date:dt,committee:c,order:p.dates.length}); saveState(); renderDates(); toast('Date added.','ok'); };
+  if(!dt.startsWith(STATE.meta.currentPeriod)) confirmDialog(`${fmtDate(dt)} is outside ${currentPeriod().label}. Add anyway?`,add); else add();
+};
+$('btnAddDatesBulk').onclick=()=>openModal(`<h3>Add Multiple Dates</h3><p class="hint">One date per line (YYYY-MM-DD), all with the same meeting type.</p>
+  <div class="field-grid"><label class="field">Meeting type<select id="bulkCommittee">${STATE.committees.map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join('')}</select></label>
+  <label class="field">Dates<textarea id="bulkDates" rows="6" placeholder="2026-09-01&#10;2026-09-05"></textarea></label></div>
+  <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveBulkDates()">Add All</button></div>`);
+function saveBulkDates(){
+  const c=$('bulkCommittee').value, lines=$('bulkDates').value.split('\n').map(s=>s.trim()).filter(Boolean), p=currentPeriod(); let n=0;
+  lines.forEach(l=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(l)){ p.dates.push({id:uid('d'),date:l,committee:c,order:p.dates.length}); n++; } });
+  if(!n){toast('No valid dates (use YYYY-MM-DD).','err');return;}
+  saveState(); closeModal(); renderDates(); toast(n+' date(s) added.','ok');
+}
+function openDateModal(id){
+  const d=currentPeriod().dates.find(x=>x.id===id);
+  openModal(`<h3>Edit Date</h3><div class="field-grid"><label class="field">Date<input type="date" id="dfDate" value="${d.date}"></label>
+    <label class="field">Meeting<select id="dfCommittee">${STATE.committees.map(c=>`<option value="${c.id}" ${c.id===d.committee?'selected':''}>${escapeHtml(c.short)}</option>`).join('')}</select></label></div>
+    <p class="hint">Marks already recorded stay linked. If you switch to a standing committee, marks of members not assigned to it will be flagged and ignored.</p>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveDateEdit('${id}')">Save</button></div>`);
+}
+function saveDateEdit(id){
+  const d=currentPeriod().dates.find(x=>x.id===id), v=$('dfDate').value; if(!v){toast('Invalid date.','err');return;}
+  d.date=v; d.committee=$('dfCommittee').value; saveState(); closeModal(); renderDates(); toast('Date updated.','ok');
+}
+function deleteDate(id){
+  confirmDialog('Delete this date? All attendance marks for it will be removed. This cannot be undone.',()=>{
+    const p=currentPeriod(); p.dates=p.dates.filter(d=>d.id!==id); Object.values(p.attendance).forEach(a=>delete a[id]);
+    saveState(); renderDates(); toast('Date deleted.','ok');
+  });
+}
+$('btnClearDates').onclick=()=>confirmDialog('Clear ALL dates in this period? All attendance marks for the period will also be cleared.',()=>{
+  const p=currentPeriod(); p.dates=[]; Object.keys(p.attendance).forEach(k=>p.attendance[k]={}); saveState(); renderDates(); toast('Dates cleared.','ok');
+});
+
+/* ---------- Attendance ---------- */
+function renderAttendance(){
+  const p=currentPeriod(); $('attPeriodLabel').textContent=p.label;
+  const wrap=$('attendanceWrap'), sl=wrap.scrollLeft, st=wrap.scrollTop;
+  const cf=$('attCommittee'), cur=cf.value;
+  cf.innerHTML='<option value="">All meetings</option>'+STATE.committees.map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join(''); cf.value=cur||'';
+  let dates=sortedDates(p); if(cf.value) dates=dates.filter(d=>d.committee===cf.value);
+  const q=($('attSearch').value||'').toLowerCase();
+  let members=STATE.members.slice().sort((a,b)=>a.slNo-b.slNo);
+  if(q) members=members.filter(m=>(m.name+' '+m.ward).toLowerCase().includes(q));
+
+  let h='<thead><tr><th class="sc1">SL</th><th class="sc2">Name</th><th>Ward</th><th>Designation</th><th>Committee</th>';
+  dates.forEach(d=>{
+    const c=committeeById(d.committee);
+    h+=`<th title="${c?escapeHtml(c.name):''}">${fmtDate(d.date)}<span class="th-sub">${c?escapeHtml(c.short):''}${c&&c.type==='standing'?' 🔒':''}</span>
+      <div class="col-actions"><button title="Mark all eligible members present" onclick="fillColumn('${d.id}',true)">✓ all</button><button title="Clear column" onclick="fillColumn('${d.id}',false)">✕</button></div></th>`;
+  });
+  h+='<th>Sittings</th><th>Paid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
+  members.forEach(m=>{
+    const c=computeMemberRow(m);
+    h+=`<tr><td class="sc1 center">${m.slNo}</td><td class="sc2">${escapeHtml(m.name)}</td><td class="center">${m.ward?escapeHtml(m.ward):'—'}</td><td>${escapeHtml(m.designation)}</td><td>${escapeHtml(committeeLabel(m))}</td>`;
+    dates.forEach(d=>{
+      const val=(p.attendance[m.id]||{})[d.id]||'', st2=c.b.byDate[d.id], elig=isEligible(m,d);
+      if(!elig && !val){ h+=`<td class="na" title="${escapeHtml(m.name)} is not assigned to this committee">🚫</td>`; return; }
+      const cls=st2==='unpaid'?'att-unpaid':st2==='invalid'?'att-invalid':st2==='paid'?'att-paid':'';
+      const title=st2==='unpaid'?'Over the sitting limit — not payable':st2==='invalid'?'Not eligible for this committee — ignored; clear this mark':'';
+      h+=`<td class="center"><select class="att-select ${cls}" title="${title}" onchange="setAttendance('${m.id}','${d.id}',this.value)">`+
+        STATE.statuses.map(s=>`<option value="${escapeHtml(s.code)}" ${s.code===val?'selected':''}>${s.code||'—'}</option>`).join('')+'</select></td>';
+    });
+    h+=`<td class="num">${c.totalNo}</td><td class="num"><b>${c.paid}</b>${c.unpaid?` <span class="chip red" title="Over limit">+${c.unpaid} unpaid</span>`:''}</td><td class="num">${fmtCurrency(c.rate)}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td></tr>`;
+  });
+  $('attendanceTable').innerHTML=h+'</tbody>';
+  wrap.scrollLeft=sl; wrap.scrollTop=st;
+}
+function setAttendance(mid,did,val){
+  const p=currentPeriod(), m=STATE.members.find(x=>x.id===mid), d=p.dates.find(x=>x.id===did);
+  if(val && !isEligible(m,d)){ toast(`${m.name} is not assigned to this standing committee.`,'err'); renderAttendance(); return; }
+  if(!p.attendance[mid]) p.attendance[mid]={};
+  if(val==='') delete p.attendance[mid][did]; else p.attendance[mid][did]=val;
+  saveState(); renderAttendance();
+  if(val){ const b=sittingBreakdown(m); if(b.byDate[did]==='unpaid') toast(`${m.name}: over the ${STATE.meta.maxPaidSittings}-sitting limit — this sitting is not payable.`,'err'); }
+}
+function fillColumn(did,mark){
+  const p=currentPeriod(), d=p.dates.find(x=>x.id===did), code=(STATE.statuses.find(s=>s.counts)||{}).code||'A';
+  let n=0;
+  STATE.members.forEach(m=>{
+    if(!p.attendance[m.id]) p.attendance[m.id]={};
+    if(mark){ if(isEligible(m,d)&&!p.attendance[m.id][did]){p.attendance[m.id][did]=code;n++;} }
+    else if(p.attendance[m.id][did]){delete p.attendance[m.id][did];n++;}
+  });
+  saveState(); renderAttendance(); toast(mark?`Marked ${n} eligible member(s).`:`Cleared ${n} mark(s).`,'ok');
+}
+$('attSearch').oninput=renderAttendance; $('attCommittee').onchange=renderAttendance;
+
+/* ---------- Rates / Honorarium ---------- */
+function renderRates(){
+  let h='<thead><tr><th>Designation</th><th>Rate per Sitting (₹)</th><th>Members</th><th>Actions</th></tr></thead><tbody>';
+  Object.keys(STATE.rates).forEach(d=>{
+    const n=STATE.members.filter(m=>m.designation===d).length;
+    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${STATE.rates[d]}" data-d="${escapeHtml(d)}" onchange="updateRate(this.dataset.d,this.value)"></td><td class="center">${n}</td>
+      <td class="center">${n===0?`<button class="icon-btn" data-d="${escapeHtml(d)}" onclick="deleteRate(this.dataset.d)">🗑</button>`:'<span class="hint">in use</span>'}</td></tr>`;
+  });
+  $('ratesTable').innerHTML=h+'</tbody>';
+}
+function updateRate(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Rate must be a non-negative number.','err');renderRates();return;} STATE.rates[d]=n; saveState(); toast('Rate updated — totals recalculated.','ok'); }
+function deleteRate(d){ confirmDialog(`Remove designation "${d}"?`,()=>{delete STATE.rates[d];saveState();renderRates();}); }
+$('btnAddRateRow').onclick=()=>openModal(`<h3>Add Designation</h3><div class="field-grid"><label class="field">Designation<input type="text" id="newRateDesig"></label><label class="field">Rate per Sitting (₹)<input type="number" id="newRateVal" min="0" value="200"></label></div><div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="addRateRow()">Add</button></div>`);
+function addRateRow(){
+  const name=$('newRateDesig').value.trim(), v=Number($('newRateVal').value);
+  if(!name){toast('Designation name required.','err');return;} if(STATE.rates[name]!==undefined){toast('Already exists.','err');return;} if(isNaN(v)||v<0){toast('Invalid rate.','err');return;}
+  STATE.rates[name]=v; if(STATE.honorarium[name]===undefined) STATE.honorarium[name]=0; saveState(); closeModal(); renderRates(); toast('Designation added.','ok');
+}
+function renderHonorarium(){
+  let h='<thead><tr><th>Designation</th><th>Monthly Honorarium (₹)</th><th>Members</th></tr></thead><tbody>';
+  Object.keys(STATE.honorarium).forEach(d=>{
+    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${STATE.honorarium[d]}" data-d="${escapeHtml(d)}" onchange="updateHonorarium(this.dataset.d,this.value)"></td><td class="center">${STATE.members.filter(m=>m.designation===d).length}</td></tr>`;
+  });
+  $('honorariumTable').innerHTML=h+'</tbody>';
+}
+function updateHonorarium(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Must be a non-negative number.','err');renderHonorarium();return;} STATE.honorarium[d]=n; saveState(); toast('Honorarium updated — totals recalculated.','ok'); }
+$('btnAddHonRow').onclick=()=>openModal(`<h3>Add Designation</h3><div class="field-grid"><label class="field">Designation<input type="text" id="newHonDesig"></label><label class="field">Monthly Honorarium (₹)<input type="number" id="newHonVal" min="0" value="8000"></label></div><div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="addHonRow()">Add</button></div>`);
+function addHonRow(){
+  const name=$('newHonDesig').value.trim(), v=Number($('newHonVal').value);
+  if(!name){toast('Designation name required.','err');return;} if(isNaN(v)||v<0){toast('Invalid value.','err');return;}
+  STATE.honorarium[name]=v; if(STATE.rates[name]===undefined) STATE.rates[name]=0; saveState(); closeModal(); renderHonorarium(); toast('Designation added.','ok');
+}
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  $('setPanchayat').value=STATE.meta.panchayatName; $('setSubtitle').value=STATE.meta.subtitle; $('setFont').value=STATE.meta.font;
+  $('setMaxSittings').value=STATE.meta.maxPaidSittings; $('setCapScope').value=STATE.meta.capScope; renderStatusTable();
+}
+$('btnSaveSettings').onclick=()=>{
+  const cap=Number($('setMaxSittings').value); if(isNaN(cap)||cap<0){toast('Limit must be 0 or more.','err');return;}
+  Object.assign(STATE.meta,{panchayatName:$('setPanchayat').value.trim()||'PANCHAYAT NAME',subtitle:$('setSubtitle').value.trim(),font:$('setFont').value,maxPaidSittings:Math.floor(cap),capScope:$('setCapScope').value});
+  saveState(); renderHeader(); toast('Settings saved — totals recalculated.','ok');
+};
+function renderStatusTable(){
+  let h='<thead><tr><th>Code</th><th>Label</th><th>Counts as sitting?</th><th></th></tr></thead><tbody>';
+  STATE.statuses.forEach((s,i)=>{
+    h+=`<tr><td><input type="text" maxlength="2" value="${escapeHtml(s.code)}" onchange="updateStatus(${i},'code',this.value)"></td><td><input type="text" value="${escapeHtml(s.label)}" onchange="updateStatus(${i},'label',this.value)"></td>
+      <td class="center"><input type="checkbox" ${s.counts?'checked':''} onchange="updateStatus(${i},'counts',this.checked)"></td><td class="center">${STATE.statuses.length>1?`<button class="icon-btn" onclick="deleteStatus(${i})">🗑</button>`:''}</td></tr>`;
+  });
+  $('statusTable').innerHTML=h+'</tbody>';
+}
+function updateStatus(i,f,v){ STATE.statuses[i][f]=f==='counts'?!!v:v; saveState(); renderStatusTable(); toast('Status updated.','ok'); }
+function deleteStatus(i){ confirmDialog('Remove this status? Existing marks with this code stay stored but will not count.',()=>{STATE.statuses.splice(i,1);saveState();renderStatusTable();}); }
+$('btnAddStatus').onclick=()=>{ STATE.statuses.push({code:'X',label:'New Status',counts:false}); saveState(); renderStatusTable(); };
+$('btnClearAttendance').onclick=()=>confirmDialog('Clear all attendance marks for the CURRENT period? This cannot be undone.',()=>{
+  const p=currentPeriod(); Object.keys(p.attendance).forEach(k=>p.attendance[k]={}); saveState(); toast('Attendance cleared for this period.','ok');
+});
+$('btnClearAllData').onclick=()=>confirmDialog('Reset everything to the sample (August 2026) data? All current data will be lost. Take a Backup first.',()=>{
+  localStorage.removeItem(STORAGE_KEY); STATE=buildSeedState(); saveState(); renderHeader(); showTab('dashboard'); toast('Reset to sample data.','ok');
+});
+
+/* ---------- Periods ---------- */
+$('periodSelect').onchange=e=>{ STATE.meta.currentPeriod=e.target.value; saveLocal(); refreshActive(); };
+function refreshActive(){ showTab(document.querySelector('nav.tabs button.active').dataset.tab); }
+$('btnNewPeriod').onclick=()=>openModal(`<h3>New Month / Year</h3><div class="field-grid">
+  <label class="field">Month<select id="npMonth">${MONTHS.map(m=>`<option>${m}</option>`).join('')}</select></label>
+  <label class="field">Year<input type="number" id="npYear" value="${new Date().getFullYear()}"></label></div>
+  <p class="hint">Starts with no dates and no attendance. Members, wards and committee assignments carry over. Earlier months are never changed.</p>
+  <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="createPeriod()">Create</button></div>`);
+function createPeriod(){
+  const mo=$('npMonth').value, y=Number($('npYear').value), key=periodKeyFromLabel(mo,y);
+  if(STATE.periods[key]){toast('That period already exists.','err');return;}
+  STATE.periods[key]={label:mo+' '+y,dates:[],attendance:{}}; STATE.members.forEach(m=>STATE.periods[key].attendance[m.id]={});
+  STATE.meta.currentPeriod=key; saveState(); closeModal(); renderHeader(); showTab('dates'); toast('New period created: '+mo+' '+y,'ok');
+}
+
+/* =========================================================================
+   REPORTS
+   ========================================================================= */
+function renderReportFilters(){
+  const f=STATE.filters, sel=(id,html,v)=>{ $(id).innerHTML=html; $(id).value=v||''; };
+  sel('filterDesignation','<option value="">All</option>'+Object.keys(STATE.rates).map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join(''),f.designation);
+  sel('filterCommittee','<option value="">All</option>'+STATE.committees.map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join(''),f.committee);
+  sel('filterMember','<option value="">All</option>'+STATE.members.slice().sort((a,b)=>a.slNo-b.slNo).map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join(''),f.member);
+  const wards=[...new Set(STATE.members.map(m=>String(m.ward||'').trim()).filter(Boolean))].sort(wardCmp);
+  sel('filterWard','<option value="">All</option>'+wards.map(w=>`<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join(''),f.ward);
+}
+$('btnApplyFilter').onclick=()=>{
+  Object.assign(STATE.filters,{designation:$('filterDesignation').value,committee:$('filterCommittee').value,member:$('filterMember').value,ward:$('filterWard').value});
+  saveState(); generateReport(); toast('Filters applied.','ok');
+};
+$('btnClearFilter').onclick=()=>{ STATE.filters={designation:'',committee:'',member:'',ward:''}; saveState(); renderReportFilters(); generateReport(); };
+$('btnGenReport').onclick=generateReport;
+
+const REPORT_TITLES={summary:'Monthly Summary Report',memberwise:'Member-wise Report',datewise:'Date-wise Report',committeewise:'Committee-wise Report',assignment:'Committee Assignment Report',payment:'Payment Report',attendance:'Detailed Attendance Report',consolidated:'Consolidated Report'};
+function reportHeaderHtml(title){
+  return `<h2 class="rtitle">${escapeHtml(STATE.meta.panchayatName)}</h2><p class="rsub">${escapeHtml(title)} — ${escapeHtml(currentPeriod().label)}</p>
+  <div class="report-meta"><span>Generated: ${new Date().toLocaleString('en-IN')}</span><span>Limit: ${Number(STATE.meta.maxPaidSittings)?STATE.meta.maxPaidSittings+' payable sittings / member':'no limit'}</span></div>`;
+}
+const wrapT=(inner)=>`<div class="table-wrap"><table class="grid">${inner}</table></div>`;
+function generateReport(){
+  const type=$('reportType').value, out=$('reportOutput'), p=currentPeriod();
+  const members=filteredMembers().slice().sort((a,b)=>a.slNo-b.slNo), counting=countingStatuses(), t=periodTotals();
+  let html='';
+  const kv=(rows)=>wrapT('<tbody>'+rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')+'</tbody>');
+  const summaryRows=[['Panchayat',escapeHtml(STATE.meta.panchayatName)],['Month/Year',escapeHtml(p.label)],['Number of Members',t.members],['Total Meetings',p.dates.length],['Sittings Recorded',t.sittings],['Payable Sittings',t.paid],['Unpaid Sittings (over limit)',t.unpaid],['Total Sitting Fee',fmtCurrency(t.stfee)],['Total Honorarium',fmtCurrency(t.honorarium)],['Total Payable',`<b>${fmtCurrency(t.total)}</b>`]];
+
+  if(type==='summary') html=reportHeaderHtml(REPORT_TITLES[type])+kv(summaryRows);
+
+  else if(type==='memberwise'){
+    let s={n:0,p:0,u:0,f:0,h:0,t:0};
+    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th></tr></thead><tbody>';
+    members.forEach(m=>{ const c=computeMemberRow(m); s.n+=c.totalNo;s.p+=c.paid;s.u+=c.unpaid;s.f+=c.stfee;s.h+=c.honorarium;s.t+=c.total;
+      b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td>${escapeHtml(committeeLabel(m))}</td><td class="num">${c.totalNo}</td><td class="num">${c.paid}</td><td class="num">${c.unpaid}</td><td class="num">${fmtCurrency(c.rate)}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+`</tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="num">${s.n}</td><td class="num">${s.p}</td><td class="num">${s.u}</td><td></td><td class="num">${fmtCurrency(s.f)}</td><td class="num">${fmtCurrency(s.h)}</td><td class="num">${fmtCurrency(s.t)}</td></tr></tfoot>`);
+  }
+
+  else if(type==='datewise'){
+    let dates=sortedDates(p); if(STATE.filters.committee) dates=dates.filter(d=>d.committee===STATE.filters.committee);
+    let g=0,b='<thead><tr><th>Date</th><th>Meeting</th><th>Present (eligible)</th><th>Payable</th><th>Unpaid (over limit)</th><th>Sitting Fee Payable</th></tr></thead><tbody>';
+    dates.forEach(d=>{ const c=committeeById(d.committee); let pr=0,pd=0,up=0,fee=0;
+      members.forEach(m=>{ const v=(p.attendance[m.id]||{})[d.id]; if(v&&counting.has(v)&&isEligible(m,d)){ pr++; const st=sittingBreakdown(m).byDate[d.id]; if(st==='paid'){pd++;fee+=rateFor(m.designation);} else up++; } });
+      g+=fee; b+=`<tr><td>${fmtDate(d.date)}</td><td>${c?escapeHtml(c.short):'—'}</td><td class="num">${pr}</td><td class="num">${pd}</td><td class="num">${up}</td><td class="num">${fmtCurrency(fee)}</td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+`</tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="num">${fmtCurrency(g)}</td></tr></tfoot>`);
+  }
+
+  else if(type==='committeewise'){
+    let comms=STATE.committees.slice(); if(STATE.filters.committee) comms=comms.filter(c=>c.id===STATE.filters.committee);
+    let b='<thead><tr><th>Committee</th><th>Type</th><th>Assigned Members</th><th>Meetings</th><th>Attendance</th><th>Payable</th><th>Unpaid</th><th>Sitting Fee</th></tr></thead><tbody>';
+    comms.forEach(c=>{ const ds=p.dates.filter(d=>d.committee===c.id); let at=0,pd=0,up=0,fee=0;
+      ds.forEach(d=>members.forEach(m=>{ const v=(p.attendance[m.id]||{})[d.id]; if(v&&counting.has(v)&&isEligible(m,d)){ at++; if(sittingBreakdown(m).byDate[d.id]==='paid'){pd++;fee+=rateFor(m.designation);} else up++; } }));
+      b+=`<tr><td class="wrap">${escapeHtml(c.name)}</td><td>${c.type==='standing'?'Standing':'General'}</td><td class="num">${c.type==='standing'?STATE.members.filter(m=>m.committeeId===c.id&&!isPresident(m)).length+' + President':'All'}</td><td class="num">${ds.length}</td><td class="num">${at}</td><td class="num">${pd}</td><td class="num">${up}</td><td class="num">${fmtCurrency(fee)}</td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+'</tbody>');
+  }
+
+  else if(type==='assignment'){
+    let b='<thead><tr><th>Committee</th><th>SL</th><th>Name</th><th>Ward</th><th>Designation</th></tr></thead><tbody>';
+    standingCommittees().forEach(c=>{
+      const list=STATE.members.filter(m=>(m.committeeId===c.id&&!isPresident(m))).sort((a,b)=>a.slNo-b.slNo);
+      const pres=STATE.members.filter(isPresident);
+      [...list,...pres].forEach((m,i)=>{ b+=`<tr><td>${i===0?`<b>${escapeHtml(c.name)}</b>`:''}</td><td class="center">${m.slNo}</td><td class="wrap">${escapeHtml(m.name)}</td><td class="center">${escapeHtml(m.ward||'')}</td><td>${escapeHtml(m.designation)}${isPresident(m)?' (all committees)':''}</td></tr>`; });
+    });
+    const un=STATE.members.filter(m=>!m.committeeId&&!isPresident(m)).sort((a,b)=>a.slNo-b.slNo);
+    un.forEach((m,i)=>{ b+=`<tr><td>${i===0?'<b>Not assigned</b>':''}</td><td class="center">${m.slNo}</td><td class="wrap">${escapeHtml(m.name)}</td><td class="center">${escapeHtml(m.ward||'')}</td><td>${escapeHtml(m.designation)}</td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+'</tbody>');
+  }
+
+  else if(type==='payment'){
+    let f=0,h=0,tt=0,b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Paid Sittings</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
+    members.forEach(m=>{ const c=computeMemberRow(m); f+=c.stfee;h+=c.honorarium;tt+=c.total;
+      b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td class="num">${c.paid}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+`</tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="num">${fmtCurrency(f)}</td><td class="num">${fmtCurrency(h)}</td><td class="num">${fmtCurrency(tt)}</td></tr></tfoot>`);
+  }
+
+  else if(type==='attendance'){
+    const dates=sortedDates(p);
+    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th>'+dates.map(d=>`<th>${fmtDate(d.date)}<br>${escapeHtml((committeeById(d.committee)||{}).short||'')}</th>`).join('')+'<th>Sittings</th><th>Paid</th></tr></thead><tbody>';
+    members.forEach(m=>{ const c=computeMemberRow(m);
+      b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td>`+
+        dates.map(d=>{ const v=(p.attendance[m.id]||{})[d.id]||''; const st=c.b.byDate[d.id]; return `<td class="center">${v?v+(st==='unpaid'?'*':st==='invalid'?'!':''):(isEligible(m,d)?'—':'×')}</td>`; }).join('')+
+        `<td class="num">${c.totalNo}</td><td class="num">${c.paid}</td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+'</tbody>')+'<p class="hint">* over the sitting limit (not paid) · ! not eligible for that committee (ignored) · × not assigned to that standing committee · — not attended</p>';
+  }
+
+  else if(type==='consolidated'){
+    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Sittings</th><th>Paid</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
+    members.forEach(m=>{ const c=computeMemberRow(m); b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td class="num">${c.totalNo}</td><td class="num">${c.paid}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num">${fmtCurrency(c.total)}</td></tr>`; });
+    html=reportHeaderHtml(REPORT_TITLES[type])+'<h3>Summary</h3>'+kv(summaryRows)+'<h3 style="margin-top:16px">Member-wise Payment</h3>'+wrapT(b+'</tbody>');
+  }
+  out.innerHTML=html; out.dataset.reportType=type;
+}
+function ensureReport(){ if(!$('reportOutput').dataset.reportType) generateReport(); }
+$('btnPrintReport').onclick=()=>{ ensureReport(); window.print(); };
+$('btnPdfReport').onclick=()=>{ ensureReport(); exportReportPdf(); };
+$('btnExcelReport').onclick=()=>{ ensureReport(); exportWorkbook(); };
+
+function exportReportPdf(){
+  try{
+    const type=$('reportOutput').dataset.reportType||'summary', { jsPDF }=window.jspdf;
+    const wide=['attendance','memberwise'].includes(type);
+    const doc=new jsPDF({orientation:wide?'landscape':'portrait',unit:'pt',format:'a4'}), pw=doc.internal.pageSize.getWidth(); let y=40;
+    doc.setFontSize(15); doc.setFont(undefined,'bold'); doc.text(STATE.meta.panchayatName,pw/2,y,{align:'center'}); y+=18;
+    doc.setFontSize(11); doc.setFont(undefined,'normal'); doc.text(`${REPORT_TITLES[type]} — ${currentPeriod().label}`,pw/2,y,{align:'center'}); y+=14;
+    doc.setFontSize(9); doc.setTextColor(100); doc.text('Generated: '+new Date().toLocaleString('en-IN'),pw/2,y,{align:'center'}); doc.setTextColor(0);
+    document.querySelectorAll('#reportOutput table').forEach((tbl,i)=>{
+      doc.autoTable({html:tbl,startY:i===0?y+10:(doc.lastAutoTable.finalY+14),theme:'grid',styles:{fontSize:8,cellPadding:4},headStyles:{fillColor:[11,93,59],textColor:255},
+        didDrawPage:()=>{ doc.setFontSize(8); doc.text('Page '+doc.internal.getNumberOfPages(),pw-60,doc.internal.pageSize.getHeight()-15); doc.text(STATE.meta.panchayatName,40,doc.internal.pageSize.getHeight()-15); }});
+    });
+    doc.save(`${type}_report_${STATE.meta.currentPeriod}.pdf`); toast('PDF exported.','ok');
+  }catch(e){ console.error(e); toast('PDF export needs the PDF library (internet needed the first time). '+e.message,'err'); }
+}
+function exportWorkbook(){
+  try{
+    const wb=XLSX.utils.book_new(), p=currentPeriod(), t=periodTotals(), dates=sortedDates(p), counting=countingStatuses();
+    const mem=STATE.members.slice().sort((a,b)=>a.slNo-b.slNo);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Panchayat',STATE.meta.panchayatName],['Month/Year',p.label],['Members',t.members],['Meetings',p.dates.length],['Sittings recorded',t.sittings],['Payable sittings',t.paid],['Unpaid sittings (over limit)',t.unpaid],['Total sitting fee',t.stfee],['Total honorarium',t.honorarium],['Total payable',t.total]]),'Summary');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Committee',...dates.map(d=>fmtDate(d.date)+' '+((committeeById(d.committee)||{}).short||'')),'Sittings','Paid']].concat(
+      mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,committeeLabel(m),...dates.map(d=>{const v=(p.attendance[m.id]||{})[d.id]||'',s=c.b.byDate[d.id];return v+(s==='unpaid'?'*':s==='invalid'?'!':'');}),c.totalNo,c.paid];}))),'Detailed Attendance');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Committee','Sittings','Paid','Unpaid','Rate','Sitting Fee','Honorarium','Total Payable']].concat(
+      mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,committeeLabel(m),c.totalNo,c.paid,c.unpaid,c.rate,c.stfee,c.honorarium,c.total];}))),'Member-wise');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Date','Meeting','Present (eligible)','Payable','Unpaid','Sitting Fee Payable']].concat(
+      dates.map(d=>{let pr=0,pd=0,up=0,fee=0;mem.forEach(m=>{const v=(p.attendance[m.id]||{})[d.id];if(v&&counting.has(v)&&isEligible(m,d)){pr++;if(sittingBreakdown(m).byDate[d.id]==='paid'){pd++;fee+=rateFor(m.designation);}else up++;}});return [fmtDate(d.date),(committeeById(d.committee)||{}).short||'',pr,pd,up,fee];}))),'Date-wise');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Paid Sittings','Sitting Fee','Honorarium','Total']].concat(
+      mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,c.paid,c.stfee,c.honorarium,c.total];}))),'Payment');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Committee','SL No.','Name','Ward','Designation']].concat(
+      standingCommittees().flatMap(c=>mem.filter(m=>m.committeeId===c.id||isPresident(m)).map(m=>[c.name,m.slNo,m.name,m.ward,m.designation])))),'Committee Assignment');
+    XLSX.writeFile(wb,`sitting_fee_report_${STATE.meta.currentPeriod}.xlsx`); toast('Excel workbook exported.','ok');
+  }catch(e){ console.error(e); toast('Excel export needs its library (internet needed the first time). '+e.message,'err'); }
+}
+
+/* ---------- Backup / Restore ---------- */
+$('btnBackup').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(STATE,null,2)],{type:'application/json'})), a=document.createElement('a');
+  a.href=url; a.download=`kavanur_sfhms_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Backup downloaded.','ok');
+};
+$('btnRestore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{
+    const data=JSON.parse(r.result); if(!data.members||!data.periods) throw new Error('Not a valid backup file.');
+    confirmDialog('Restoring replaces all current data with this backup. Continue?',()=>{ STATE=normalizeState(data); saveState(); renderHeader(); showTab('dashboard'); toast('Data restored.','ok'); });
+  }catch(err){ toast('Could not read backup: '+err.message,'err'); } };
+  r.readAsText(f); e.target.value='';
+};
+
+/* ---------- Modal & confirm ---------- */
+function openModal(html){ $('modalBox').innerHTML=html; $('modalOverlay').classList.add('open'); const i=$('modalBox').querySelector('input[type=text],input[type=number]'); if(i&&window.innerWidth>720) i.focus(); }
+function closeModal(){ $('modalOverlay').classList.remove('open'); }
+$('modalOverlay').addEventListener('click',e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+function confirmDialog(msg,onYes){
+  openModal(`<h3>Please confirm</h3><p>${escapeHtml(msg)}</p><div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn danger" id="confirmYesBtn">Confirm</button></div>`);
+  $('confirmYesBtn').onclick=()=>{ closeModal(); onYes(); };
+}
+
+/* ---------- Init ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+STATE=loadState(); saveLocal(); renderHeader(); showTab('dashboard'); syncInit();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
