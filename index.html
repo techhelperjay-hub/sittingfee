@@ -11,7 +11,10 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="config.js"></script>
+<script>
+/* Cloud settings: Supabase project URL and PUBLISHABLE key. Never put a secret or service_role key here. */
+window.LSG_CLOUD={url:"https://nsfarhdufrwitiqtvhtk.supabase.co",key:"sb_publishable_z5IK66OTXIGuXEESQl23YA_7olJPpmf"};
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -485,7 +488,7 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
         <button class="btn danger" id="btnClearAllData">Delete this panchayat’s data</button>
       </div>
       <p class="hint" id="dataWhere"></p>
-      <p class="hint">Panchayat names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p>
+      <p class="hint">Panchayat names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · App version 5</p>
     </div>
   </section>
 
@@ -555,19 +558,7 @@ function carryHonorarium(hon,type,fromPk,toPk){
 }
 
 /* Kavanur's original August 2026 sheet; used only when Kavanur is opened with nothing saved. */
-const SEED = {
-  period:'2026-08', periodLabel:'August 2026',
-  members:[
-    ['SUBAIDA K','President'],['USMAN PV','Vice President'],['SHYNI GOPALAN','Standing Committee Chairperson'],
-    ['HASEENA M P','Standing Committee Chairperson'],['ABDULSALAM P','Standing Committee Chairperson'],['SHARAFUDHEEN','Member'],
-    ['SHEREENA T T','Member'],['CHANDRASHEKHARAN A K','Member'],['JAFAR AP','Member'],['FOUSIYA PANOLI','Member'],['SEENA','Member'],
-    ['SHREEJITH','Member'],['ALAVIKUTTY','Member'],['P K SAIDALAVI','Member'],['SAHLA K','Member'],['JAMEELA M','Member'],
-    ['SHAHINA M','Member'],['SHAFEEK V P','Member'],['SHEEBA O','Member'],['MUHAMMED ALI A P','Member'],['SANDYA M','Member'],
-    ['RAMLATH K C','Member'],['MANOJ','Member']
-  ],
-  dates:[["d_D","2026-08-05","GEN"],["d_E","2026-08-10","GEN"],["d_F","2026-08-29","GEN"],["d_G","2026-08-31","GEN"],["d_H","2026-08-04","DSC"],["d_I","2026-08-31","DSC"],["d_J","2025-07-19","DSC"],["d_N","2026-08-20","HE"],["d_O","2026-08-06","WF"],["d_Q","2026-08-31","WF"]],
-  attendance:{"m1":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m2":{"d_D":"A","d_E":"C","d_F":"C","d_G":"C"},"m3":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m4":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m5":{"d_D":"A","d_E":"A","d_F":"C","d_O":"A","d_Q":"A"},"m6":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m7":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m8":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m9":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m10":{"d_D":"A","d_E":"A","d_F":"C","d_G":"A"},"m11":{"d_D":"A","d_E":"A","d_F":"C","d_N":"A"},"m12":{"d_D":"C","d_E":"A","d_F":"A","d_N":"A"},"m13":{"d_D":"C","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m14":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m15":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m16":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m17":{"d_D":"A","d_E":"C","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m18":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"},"m19":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m20":{"d_D":"A","d_E":"A","d_F":"A","d_H":"A","d_I":"A","d_J":"A"},"m21":{"d_D":"A","d_E":"A","d_F":"A","d_G":"A"},"m22":{"d_D":"A","d_E":"A","d_F":"A","d_N":"A"},"m23":{"d_D":"A","d_E":"A","d_F":"A","d_O":"A","d_Q":"A"}}
-};
+const SEED = { period:'2026-08', periodLabel:'August 2026', members:[], dates:[], attendance:{} };
 
 /* ---------------- Utility ---------------- */
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -604,32 +595,8 @@ function inferAssignments(s){
 }
 
 function buildSeedState(){
-  const members=SEED.members.map((m,i)=>({id:'m'+(i+1),slNo:i+1,name:m[0],ward:'',designation:m[1],committeeId:''}));
-  const attendance={}; members.forEach(m=>attendance[m.id]=Object.assign({},SEED.attendance[m.id]||{}));
-  const s={
-    meta:{panchayatName:'KAVANUR GRAMA PANCHAYAT',subtitle:'Sitting Fee & Honorarium Management System',currentPeriod:SEED.period,font:'Inter',maxPaidSittings:5,capScope:'all'},
-    statuses:[{code:'A',label:'Attended',counts:true},{code:'C',label:'Committee',counts:true},{code:'P',label:'Present',counts:true},{code:'',label:'Not Attended (blank)',counts:false}],
-    committees:[
-      {id:'GEN',name:'General Sitting',short:'General',type:'general'},
-      {id:'DSC',name:'Development Standing Committee',short:'DSC',type:'standing'},
-      {id:'HE',name:'Health & Education Standing Committee',short:'H&E S.C.',type:'standing'},
-      {id:'WF',name:'Welfare Standing Committee',short:'W/F',type:'standing'}
-    ],
-    rates:{'President':250,'Vice President':250,'Standing Committee Chairperson':250,'Member':200},
-    honorarium:{'President':14200,'Vice President':11600,'Standing Committee Chairperson':9200,'Member':8000},
-    members,
-    periods:{[SEED.period]:{label:SEED.periodLabel,dates:SEED.dates.map((d,i)=>({id:d[0],date:d[1],committee:d[2],order:i})),attendance}},
-    notes:[
-      'Imported from the original August 2026 sheet. Ward numbers were not in the sheet — please enter them under Members.',
-      'Standing-committee assignments were inferred from who attended which committee in the sheet (e.g. each Chairperson → their own committee). Please review them under Committees.',
-      'One DSC meeting is dated 19 Jul 2025 in the original sheet — probably a typo for an August 2026 date. Fix it under Dates; it affects which sittings fall within the payment limit.',
-      'Original column T (“Total Rs.”) was inconsistent / had a stray =SUM(T6:T23) formula and was not carried forward. Four unused date columns (K, L, M, P) were not imported.',
-      'Designation spellings (“PRESIDENT”, “Vice ”, “S.C.C”) were normalised.'
-    ],
-    filters:{designation:'',committee:'',member:'',ward:''}
-  };
-  inferAssignments(s);
-  return normalizeState(s,'G');
+  /* Kavanur's seed sheet was removed from the public code once its data was saved in the cloud. */
+  throw new Error('seed-removed');
 }
 function stampMeta(s,l){ Object.assign(s.meta,{lsgCode:l.code,lsgType:l.type,district:l.district}); if(!s.meta.panchayatName) s.meta.panchayatName=lsgTitle(l); return s; }
 
@@ -663,8 +630,8 @@ function saveLocal(){
 function saveState(){ saveLocal(); queuePush(); }
 
 /* =========================================================================
-   CLOUD SYNC (Supabase). Settings are in config.js, the database part in
-   supabase_setup.sql. Without config.js the app works on this device only.
+   CLOUD SYNC (Supabase). Settings are at the top of this file, the database part in
+   supabase_setup.sql. Without them the app works on this device only.
    ========================================================================= */
 const CLOUD_CFG=window.LSG_CLOUD||{}, SUPABASE_URL=String(CLOUD_CFG.url||'').trim().replace(/\/+$/,''), SUPABASE_KEY=String(CLOUD_CFG.key||'').trim();
 const SECRET_KEY_USED=(()=>{ if(SUPABASE_KEY.startsWith('sb_secret_')) return true; try{ return JSON.parse(atob(SUPABASE_KEY.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'; }catch(e){ return false; } })();
@@ -1230,7 +1197,7 @@ function renderSettings(){
   $('setPanchayat').value=STATE.meta.panchayatName; $('setSubtitle').value=STATE.meta.subtitle; $('setFont').value=STATE.meta.font;
   $('setMaxSittings').value=STATE.meta.maxPaidSittings; $('setCapScope').value=STATE.meta.capScope; renderStatusTable();
   $('dataWhere').innerHTML=SYNC.key?'Data is saved in the cloud and on this device.':'Data is saved in this browser only. Use <b>Backup</b> regularly and before clearing browser data.';
-  $('btnClearAllData').textContent=SYNC.key?'Remove data from this device':LSG_NOW.code===KAVANUR?'Reset to August 2026 sheet':'Delete all data and set up again';
+  $('btnClearAllData').textContent=SYNC.key?'Remove data from this device':'Delete all data and set up again';
 }
 $('btnSaveSettings').onclick=()=>{
   const cap=Number($('setMaxSittings').value); if(isNaN(cap)||cap<0){toast('Limit must be 0 or more.','err');return;}
@@ -1254,8 +1221,9 @@ $('btnClearAttendance').onclick=()=>confirmDialog('Clear all attendance marks fo
 $('btnClearAllData').onclick=()=>{
   const wipe=()=>{ clearTimeout(SYNC.timer); lsDel(syncLs()); lsDel(dataKey(LSG_NOW.code)); if(SYNC.key) ssSet(''); location.reload(); };
   if(SYNC.key) return confirmDialog((SYNC.dirty?'Some changes are not uploaded yet and will be lost. ':'')+'Remove the data of '+STATE.meta.panchayatName+' from this device? The cloud copy stays and can be opened again with the PIN.',wipe);
-  const kav=LSG_NOW.code===KAVANUR;
-  confirmDialog((kav?'Reset everything to the original August 2026 sheet?':'Delete all data of '+STATE.meta.panchayatName+' from this device and enter the member details again?')+' All current data of this panchayat on this device will be lost. Other panchayats are not affected. Take a Backup first.',wipe);
+  confirmDialog('Delete all data of '+STATE.meta.panchayatName+' from this device and enter the member details again? All current data of this panchayat on this device will be lost. Other panchayats are not affected. Take a Backup first.',()=>{
+    wipe();
+  });
 };
 
 /* ---------- Periods ---------- */
@@ -1474,7 +1442,7 @@ function fillHomeLsg(sel){
 function homeInfo(){
   const l=LSG_BY_CODE[$('hLsg').value]; $('hEnter').disabled=!l;
   if(!l){ $('hInfo').textContent=''; return; }
-  const has=!!lsGet(dataKey(l.code))||l.code===KAVANUR;
+  const has=!!lsGet(dataKey(l.code));
   $('hInfo').textContent=(l.type==='G'?l.blockMl+' ബ്ലോക്ക് · ':'')+l.districtMl+' ജില്ല · '+(has?'✅ ഡാറ്റ ലഭ്യമാണ്':(lsGet(DRAFT_PREFIX+l.code)?'✏️ പൂർത്തിയാക്കാത്ത വിവരങ്ങൾ ഉണ്ട്, തുടരാം':'പുതിയത്: മെമ്പർമാരുടെ വിവരങ്ങൾ നൽകണം'));
 }
 function showHome(){
@@ -1495,7 +1463,7 @@ function enterLsg(code){
     try{ s=JSON.parse(raw); if(!validState(s)) throw new Error('incomplete data'); s=normalizeState(s,l.type); own=true; }
     catch(e){ /* keep the unreadable copy aside; the setup screen offers restore from a backup */
       console.error(e); s=null; lsSet('lsg_sfhms_damaged_'+code,raw); toast('ഈ പഞ്ചായത്തിന്റെ ഡാറ്റ വായിക്കാനായില്ല. Backup ഫയൽ ഉണ്ടെങ്കിൽ ഇവിടെ തുറക്കുക.','err'); }
-  } else if(code===KAVANUR) s=buildSeedState();
+  }
   lsSet(LAST_LS,code); ssSet(code);
   if(cloudEnabled()) cloudGate(s,own); else if(s) startApp(s); else showSetup();
 }
@@ -1688,7 +1656,7 @@ function createPin(s){
 /* ---------- Init ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 migrateLegacy();
-{ const c=ssGet(); showHome(); if(SECRET_KEY_USED) toast('config.js has a SECRET key. Replace it with the publishable key and rotate the secret key in Supabase.','err'); if(c&&LSG_BY_CODE[c]) enterLsg(c); }
+{ const c=ssGet(); showHome(); if(SECRET_KEY_USED) toast('This page has a SECRET key. Replace it with the publishable key and rotate the secret key in Supabase.','err'); if(c&&LSG_BY_CODE[c]) enterLsg(c); }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
