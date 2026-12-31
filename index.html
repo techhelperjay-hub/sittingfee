@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Kavanur Grama Panchayat — Sitting Fee &amp; Honorarium</title>
+<title>Panchayat Sitting Fee &amp; Honorarium — Kerala</title>
 <meta name="theme-color" content="#0b5d3b">
-<meta name="description" content="Sitting fee and honorarium management for Kavanur Grama Panchayat">
+<meta name="description" content="Sitting fee and honorarium management for all grama and block panchayats in Kerala">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -28,7 +29,39 @@ body{font-family:'Inter','Noto Sans Malayalam',system-ui,-apple-system,sans-seri
 button{font-family:inherit;font-size:13px;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:13px}
 
-#app{display:flex;flex-direction:column;min-height:100vh}
+#app{flex-direction:column;min-height:100vh}
+.screen,#app{display:none}
+body[data-screen=home] #home{display:block}
+body[data-screen=setup] #setup{display:block}
+body[data-screen=app] #app{display:flex}
+#home{min-height:100vh}
+.home-hero{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;text-align:center;padding:38px 18px 74px;padding-top:max(38px,env(safe-area-inset-top))}
+.home-hero .logo{font-size:38px;line-height:1}
+.home-hero h1{margin:10px 0 4px;font-size:clamp(20px,5vw,28px);line-height:1.35}
+.home-hero p{margin:0;font-size:13px;opacity:.88}
+.home-body{max-width:520px;margin:-48px auto 0;padding:0 14px 30px}
+.home-card{padding:20px}.home-card h2{line-height:1.5}
+.home-card label.field{margin-bottom:12px}.home-card select{width:100%;font-size:16px;padding:11px 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;border:1px solid var(--border);border-radius:10px;padding:9px 6px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg small{display:block;font-weight:500;font-size:11px}
+.seg input:checked+span{border-color:var(--brand);background:var(--brand-light);color:var(--brand-dark)}
+.seg input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+button.btn.big{font-size:15px;padding:12px 20px}.home-card .big{width:100%;margin-top:12px}
+#suTable input,#suTable select{min-width:90px}#suTable .nm{min-width:190px}#suTable .wd{min-width:58px;width:64px}
+#suTable .bad{border-color:var(--danger);background:var(--danger-bg)}
+@media (max-width:720px){#setup input,#setup select{font-size:16px}}
+.home-card select,#setup select{font-family:'Noto Sans Malayalam','Inter',sans-serif;padding-top:8px;padding-bottom:8px}
+@media (max-width:720px){
+  #suTable thead{display:none}#suTable,#suTable tbody{display:block}
+  #suTable tr{display:grid;grid-template-columns:64px 1fr 36px;gap:8px;padding:12px 10px;border-bottom:1px solid var(--border)}
+  #suTable td{display:block;border:0;padding:0;background:none !important}
+  #suTable td:nth-child(1){display:none}#suTable td:nth-child(2){grid-area:1/1}#suTable td:nth-child(3){grid-area:1/2}#suTable td:nth-child(6){grid-area:1/3}
+  #suTable td:nth-child(4){grid-area:2/1/3/4}#suTable td:nth-child(5){grid-area:3/1/4/4}
+  #suTable .nm,#suTable .wd{min-width:0;width:100%}
+}
+
 header.topbar{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand .logo{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:20px;flex:none}
@@ -168,24 +201,76 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
 }
 </style>
 </head>
-<body>
+<body data-screen="home">
+<!-- ================= HOME: choose district + panchayat ================= -->
+<div id="home" class="screen no-print">
+  <div class="home-hero">
+    <div class="logo">🏛️</div>
+    <h1 class="ml">പഞ്ചായത്ത് സിറ്റിംഗ് ഫീ &amp; ഓണറേറിയം</h1>
+    <p>Sitting Fee &amp; Honorarium Management — Grama &amp; Block Panchayats, Kerala</p>
+  </div>
+  <div class="home-body">
+    <div class="card home-card">
+      <h2 class="ml">നിങ്ങളുടെ പഞ്ചായത്ത് തിരഞ്ഞെടുക്കുക</h2>
+      <div class="seg" role="radiogroup" aria-label="Panchayat type">
+        <label><input type="radio" name="hType" value="G" checked><span class="ml">ഗ്രാമ പഞ്ചായത്ത്<small>Grama Panchayat</small></span></label>
+        <label><input type="radio" name="hType" value="B"><span class="ml">ബ്ലോക്ക് പഞ്ചായത്ത്<small>Block Panchayat</small></span></label>
+      </div>
+      <label class="field"><span class="ml">ജില്ല / District</span><select id="hDistrict"></select></label>
+      <label class="field"><span class="ml">പഞ്ചായത്ത് / Panchayat</span><select id="hLsg" disabled></select></label>
+      <div class="hint ml" id="hInfo" aria-live="polite"></div>
+      <button class="btn primary big ml" id="hEnter" disabled>തുറക്കുക / Enter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FIRST-TIME SETUP ================= -->
+<div id="setup" class="screen no-print">
+  <header class="topbar"><div class="brand"><div class="logo">🏛️</div><div><h1 id="suName"></h1><p id="suSub"></p></div></div>
+    <div class="period-controls"><button id="suBack" class="ml">← പഞ്ചായത്ത് മാറ്റുക</button></div></header>
+  <main>
+    <div class="card" id="suExisting" style="display:none">
+      <h2 class="ml">നിലവിലുള്ള ഡാറ്റ</h2>
+      <div class="row"><button class="btn ml" id="suRestore" style="display:none">⬆ Backup ഫയൽ തുറക്കുക</button><input type="file" id="suRestoreFile" accept="application/json,.json" style="display:none"><button class="btn ml" id="suLegacy" style="display:none"></button></div>
+    </div>
+    <div class="card">
+      <h2 class="ml">1. മെമ്പർമാരുടെ വിവരങ്ങൾ</h2>
+      <p class="hint ml">ആദ്യ തവണ എല്ലാ മെമ്പർമാരുടെയും വിവരങ്ങൾ നൽകണം. ഒഴിഞ്ഞുകിടക്കുന്ന സീറ്റിന്റെ വരി ✕ അമർത്തി ഒഴിവാക്കാം. ടൈപ്പ് ചെയ്യുന്നത് തനിയെ സേവ് ആകും; പിന്നീട് തുടരാം.</p>
+      <div class="toolbar">
+        <label class="field"><span class="ml" id="suCountLbl"></span><input type="number" id="suCount" min="1" max="60" step="1" style="width:110px"></label>
+        <button class="btn ml" id="suSetCount">വരികൾ തയ്യാറാക്കുക</button>
+        <button class="btn ml" id="suPaste">📋 Excel-ൽ നിന്ന് paste ചെയ്യുക</button>
+        <span class="spacer"></span><span class="chip" id="suProgress"></span>
+      </div>
+      <div class="table-wrap" style="max-height:none"><table class="grid" id="suTable"></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn ml" id="suAddRow">+ ഒരാളെ കൂടി ചേർക്കുക</button></div>
+    </div>
+    <div class="card">
+      <h2 class="ml">2. തുടങ്ങുന്ന മാസവും നിരക്കുകളും</h2>
+      <div class="toolbar"><label class="field"><span class="ml">മാസം</span><select id="suMonth"></select></label><label class="field"><span class="ml">വർഷം</span><input type="number" id="suYear" min="2000" max="2100" style="width:110px"></label></div>
+      <div class="table-wrap" style="max-width:640px"><table class="grid" id="suRates"></table></div>
+      <p class="hint ml">ഓണറേറിയം സർക്കാർ നിരക്ക് അനുസരിച്ച് മുൻകൂട്ടി പൂരിപ്പിച്ചതാണ് (2027 ജനുവരി മുതൽ 60% വർധന ഉൾപ്പെടെ). സിറ്റിംഗ് ഫീ നിങ്ങളുടെ ഓഫീസ് ഉത്തരവുമായി ഒത്തുനോക്കി ആവശ്യമെങ്കിൽ തിരുത്തുക.</p>
+    </div>
+    <div id="suErrors" aria-live="assertive"></div>
+    <div class="row between"><span></span><button class="btn primary big ml" id="suFinish">സേവ് ചെയ്ത് ആപ്പിലേക്ക് →</button></div>
+  </main>
+</div>
+
 <div id="app">
 
 <header class="topbar no-print" id="topbar">
   <div class="brand">
     <div class="logo">🏛️</div>
     <div>
-      <h1 id="hdrPanchayat">KAVANUR GRAMA PANCHAYAT</h1>
-      <p>Sitting Fee &amp; Honorarium Management</p>
+      <h1 id="hdrPanchayat"></h1>
+      <p id="hdrSub"></p>
     </div>
   </div>
   <div class="period-controls">
+    <button id="btnHome" title="Choose another panchayat">🏠 Home</button>
     <select id="periodSelect" title="Select month/year"></select>
     <button id="syncBadge" title="Cloud sync status — click to open sync settings">☁ Not connected</button>
     <button id="btnNewPeriod" class="gold">+ New Period</button>
-    <button id="btnBackup">⬇ Backup</button>
-    <button id="btnRestore">⬆ Restore</button>
-    <input type="file" id="restoreFile" accept="application/json" style="display:none">
   </div>
 </header>
 
@@ -224,11 +309,11 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
     <div class="card">
       <div class="toolbar">
         <button class="btn primary" id="btnAddMember">+ Add Member</button>
-        <div class="search-box"><input type="text" id="memberSearch" placeholder="Search name / ward / designation"></div>
+        <div class="search-box"><input type="text" id="memberSearch" data-wp="Search name / {w} / designation"></div>
         <select id="memberCommitteeFilter"></select>
         <select id="memberSort">
           <option value="slNo">Sort: SL No.</option>
-          <option value="ward">Sort: Ward</option>
+          <option value="ward" data-w="Sort: {W}">Sort: Ward</option>
           <option value="name">Sort: Name</option>
           <option value="designation">Sort: Designation</option>
           <option value="total">Sort: Total Payable</option>
@@ -280,7 +365,7 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
         <h2 style="margin:0">Attendance — <span id="attPeriodLabel"></span></h2>
         <span class="spacer"></span>
         <label class="field">Meetings<select id="attCommittee"></select></label>
-        <div class="search-box"><input type="text" id="attSearch" placeholder="Search member / ward"></div>
+        <div class="search-box"><input type="text" id="attSearch" data-wp="Search member / {w}"></div>
       </div>
       <div class="legend">
         <span><i style="background:#e8f6ec"></i>Paid</span>
@@ -294,8 +379,8 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
 
   <section class="view" id="view-rates">
     <div class="card">
-      <h2>Sitting Fee Rates</h2>
-      <p class="hint">Rate per payable sitting by designation. Changes recalculate everything instantly.</p>
+      <h2>Sitting Fee Rates — <span id="ratesPeriodLabel"></span></h2>
+      <p class="hint">Rate per payable sitting by designation, <b>for the selected month only</b>. New months start with the previous month’s rates; other months do not change.</p>
       <div class="toolbar"><button class="btn primary" id="btnAddRateRow">+ Add Designation</button></div>
       <div class="table-wrap"><table class="grid" id="ratesTable"></table></div>
     </div>
@@ -303,8 +388,9 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
 
   <section class="view" id="view-honorarium">
     <div class="card">
-      <h2>Honorarium</h2>
-      <p class="hint">Fixed monthly honorarium by designation.</p>
+      <h2>Honorarium — <span id="honPeriodLabel"></span></h2>
+      <p class="hint">Monthly honorarium by designation, <b>for the selected month only</b>. Other months do not change.</p>
+      <div id="honNotice"></div>
       <div class="toolbar"><button class="btn primary" id="btnAddHonRow">+ Add Designation</button></div>
       <div class="table-wrap"><table class="grid" id="honorariumTable"></table></div>
     </div>
@@ -329,7 +415,7 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
         <label class="field">Designation<select id="filterDesignation"></select></label>
         <label class="field">Committee<select id="filterCommittee"></select></label>
         <label class="field">Member<select id="filterMember"></select></label>
-        <label class="field">Ward<select id="filterWard"></select></label>
+        <label class="field"><span data-w="{W}">Ward</span><select id="filterWard"></select></label>
         <button class="btn primary" id="btnApplyFilter">Apply</button>
         <button class="btn ghost" id="btnClearFilter">Clear</button>
       </div>
@@ -381,10 +467,7 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
     </div>
     <div class="card" id="syncCard">
       <h2>Cloud Sync <span class="chip grey" id="syncChip">Not connected</span></h2>
-      <p class="hint">Share the same data across phones and computers. Enter the sync key once on each device — no username or password screen. Without the key, nobody can read or change the cloud data.</p>
-      <div class="field-grid" style="max-width:440px">
-        <label class="field">Sync key<input type="text" id="syncKeyInput" autocomplete="off" placeholder="Paste the sync key"></label>
-      </div>
+      <p class="hint">Data is saved in the cloud and shared by all devices of this panchayat. Each new device needs the panchayat PIN once.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn primary" id="btnSyncConnect">Connect</button>
         <button class="btn" id="btnSyncNow">Sync now</button>
@@ -395,15 +478,19 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
     <div class="card">
       <h2>Data Safety</h2>
       <div class="toolbar">
+        <button class="btn" id="btnBackup">⬇ Backup</button>
+        <button class="btn" id="btnRestore">⬆ Restore</button>
+        <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
         <button class="btn danger" id="btnClearAttendance">Clear Attendance (this period)</button>
-        <button class="btn danger" id="btnClearAllData">Reset to Sample Data</button>
+        <button class="btn danger" id="btnClearAllData">Delete this panchayat’s data</button>
       </div>
-      <p class="hint">Data is saved in this browser only (works offline once installed). Use <b>Backup</b> regularly and before clearing browser data.</p>
+      <p class="hint" id="dataWhere"></p>
+      <p class="hint">Panchayat names: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p>
     </div>
   </section>
 
 </main>
-<footer class="app-foot no-print">Kavanur Grama Panchayat — Sitting Fee &amp; Honorarium Management · data stored locally in this browser</footer>
+<footer class="app-foot no-print">Sitting Fee &amp; Honorarium Management · by Kavanur GP</footer>
 </div>
 
 <div class="modal-overlay no-print" id="modalOverlay"><div class="modal" id="modalBox"></div></div>
@@ -411,7 +498,7 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
 
 <script>
 /* =========================================================================
-   KAVANUR GRAMA PANCHAYAT — SITTING FEE & HONORARIUM MANAGEMENT (v2)
+   PANCHAYAT SITTING FEE & HONORARIUM MANAGEMENT (v3, all Kerala panchayats)
    Self-contained web app. No server, no build step.
    Rules:
    1. Standing-committee meetings: attendance only for members assigned to
@@ -419,10 +506,55 @@ footer.app-foot{text-align:center;padding:14px;color:var(--muted);font-size:11.5
    2. A member's payable sittings are capped (default 5 / month). Sittings are
       counted in date order; those beyond the cap are recorded but unpaid.
    ========================================================================= */
-const STORAGE_KEY = 'kavanur_sfhms_v2';
-const OLD_KEY = 'kavanur_sfhms_v1';
 const $ = id => document.getElementById(id);
 
+/* =========================================================================
+   PANCHAYAT REGISTRY — 14 districts, 941 grama + 152 block panchayats
+   d/m = district name (English/Malayalam)
+   b   = block panchayats [English, Malayalam]
+   g   = grama panchayats [LSGI code, English, Malayalam, index of its block in b]
+   Source: OpenStreetMap contributors (ODbL), Open Data Kerala.
+   The codes are storage keys: do not change them once the app is in use.
+   ========================================================================= */
+const LSG=[{"d":"Thiruvananthapuram","m":"തിരുവനന്തപുരം","b":[["Athiyannoor","അതിയന്നൂർ"],["Chirayinkeezhu","ചിറയിൻകീഴ്"],["Kilimanoor","കിളിമാനൂർ"],["Nedumangad","നെടുമങ്ങാട്"],["Nemom","നേമം"],["Parassala","പാറശ്ശാല"],["Perumkadavila","പെരുങ്കടവിള"],["Pothencode","പോത്തൻകോട്"],["Vamanapuram","വാമനപുരം"],["Varkala","വർക്കല"],["Vellanad","വെള്ളനാട്"]],"g":[["G01014","Amboori","അമ്പൂരി",6],["G01043","Anad","ആനാട്",3],["G01027","Andoorkonam","അണ്ടൂർക്കോണം",7],["G01061","Anjuthengu","അഞ്ചുതെങ്ങ്",1],["G01041","Aruvikkara","അരുവിക്കര",3],["G01035","Aryanad","ആര്യനാട്",10],["G01011","Aryancode","ആര്യങ്കോട്",6],["G01015","Athiyannur","അതിയന്നൂർ",0],["G01031","Azhoor","അഴൂർ",7],["G01021","Balaramapuram","ബാലരാമപുരം",4],["G01071","Chemmaruthy","ചെമ്മരുതി",9],["G01004","Chenkal","ചെങ്കൽ",5],["G01068","Cherunniyoor","ചെറുന്നിയൂർ",9],["G01063","Chirayinkeezhu","ചിറയിൻകീഴ്",1],["G01069","Edava","ഇടവ",9],["G01070","Elakamon","ഇലകമൺ",9],["G01066","Kadakkavoor","കടയ്ക്കാവൂർ",1],["G01028","Kadinamkulam","കഠിനംകുളം",7],["G01051","Kallara","കല്ലറ",8],["G01013","Kallikkadu","കള്ളിക്കാട്",6],["G01026","Kalliyoor","കല്ലിയൂർ",4],["G01016","Kanjiramkulam","കാഞ്ഞിരംകുളം",0],["G01040","Karakulam","കരകുളം",3],["G01054","Karavaram","കരവാരം",2],["G01002","Karode","കാരോട്",5],["G01017","Karumkulam","കരുംകുളം",0],["G01032","Kattakada","കാട്ടാക്കട",10],["G01057","Kilimanoor","കിളിമാനൂർ",2],["G01064","Kizhuvilam","കീഴുവിലം",1],["G01009","Kollayil","കൊല്ലയിൽ",6],["G01018","Kottukal","കോട്ടുകാൽ",0],["G01003","Kulathoor","കുളത്തൂർ",5],["G01008","Kunnathukal","കുന്നത്തുകാൽ",6],["G01037","Kuttichal","കുറ്റിച്ചൽ",10],["G01059","Madavoor","മടവൂർ",2],["G01023","Malayinkeezhu","മലയിൻകീഴ്",4],["G01072","Manampoor","മണമ്പൂർ",9],["G01029","Mangalapuram","മംഗലപുരം",7],["G01046","Manickal","മാണിക്കൽ",8],["G01020","Maranalloor","മാറനെല്ലൂർ",4],["G01065","Mudakkal","മുദാക്കൽ",1],["G01055","Nagaroor","നഗരൂർ",2],["G01049","Nanniyode","നന്ദിയോട്",8],["G01058","Navaikulam","നാവായിക്കുളം",2],["G01047","Nellanad","നെല്ലനാട്",8],["G01012","Ottasekaramangalam","ഒറ്റശേഖരമംഗലം",6],["G01073","Ottoor","ഒറ്റൂർ",9],["G01022","Pallichal","പള്ളിച്ചൽ",4],["G01060","Pallikkal","പള്ളിയ്ക്കൽ",2],["G01044","Panavoor","പനവൂർ",3],["G01052","Pangode","പാങ്ങോട്",8],["G01001","Parassala","പാറശാല",5],["G01056","Pazhayakunnummel","പഴയകുന്നുമ്മേൽ",2],["G01050","Peringamala","പെരിങ്ങമ്മല",8],["G01010","Perumkadavila","പെരുങ്കടവിള",6],["G01034","Poovachal","പൂവച്ചൽ",10],["G01006","Poovar","പൂവാർ",5],["G01030","Pothencode","പോത്തൻകോട്",7],["G01053","Pulimath","പുളിമാത്ത്",2],["G01048","Pullampara","പുല്ലമ്പാറ",8],["G01005","Thirupuram","തിരുപുറം",5],["G01039","Tholicode","തൊളിക്കോട്",10],["G01038","Uzhamalakkal","ഉഴമലയ്ക്കൽ",10],["G01062","Vakkom","വക്കം",1],["G01045","Vamanapuram","വാമനപുരം",8],["G01033","Vellanad","വെള്ളനാട്",10],["G01007","Vellarada","വെള്ളറട",6],["G01042","Vembayam","വെമ്പായം",3],["G01019","Venganoor","വെങ്ങാനൂർ",0],["G01067","Vettoor","വെട്ടൂർ",9],["G01024","Vilappil","വിളപ്പിൽ",4],["G01025","Vilavoorkkal","വിളവൂർക്കൽ",4],["G01036","Vithura","വിതുര",10]]},{"d":"Kollam","m":"കൊല്ലം","b":[["Anchal","അഞ്ചൽ"],["Chadayamangalam","ചടയമംഗലം"],["Chavara","ചവറ"],["Chittumala","ചിറ്റുമല"],["Ithikkara","ഇത്തിക്കര"],["Kottarakkara","കൊട്ടാരക്കര"],["Mukhathala","മുഖത്തല"],["Oachira","ഓച്ചിറ"],["Pathanapuram","പത്തനാപുരം"],["Sasthamcotta","ശാസ്താംകോട്ട"],["Vettikavala","വെട്ടിക്കവല"]],"g":[["G02069","Adichanalloor","ആദിച്ചനല്ലൂർ",4],["G02005","Alappad","ആലപ്പാട്",7],["G02028","Alayaman","അലയമൺ",0],["G02029","Anchal","അഞ്ചൽ",0],["G02033","Aryankavu","ആര്യങ്കാവ്",0],["G02060","Chadayamangalam","ചടയമംഗലം",1],["G02068","Chathanoor","ചാത്തന്നൂർ",4],["G02049","Chavara","ചവറ",2],["G02070","Chirakkara","ചിറക്കര",4],["G02058","Chithara","ചിതറ",1],["G02004","Clappana","ക്ലാപ്പന",7],["G02046","East Kallada","കിഴക്കേ കല്ലട",3],["G02030","Edamulakkal","ഇടമുളയ്ക്കൽ",0],["G02063","Elamadu","ഇളമാട്",1],["G02054","Elampalloor","ഇളംപള്ളൂർ",6],["G02037","Ezhukone","എഴുകോൺ",5],["G02061","Ittiva","ഇട്ടിവ",1],["G02059","Kadakkal","കടയ്ക്കൽ",1],["G02067","Kalluvathukkal","കല്ലുവാതുക്കൽ",4],["G02031","Karavaloor","കരവാളൂർ",0],["G02036","Kareepra","കരീപ്ര",5],["G02056","Kottamkara","കൊറ്റങ്കര",6],["G02018","Kulakkada","കുളക്കട",10],["G02002","Kulasekharapuram","കുലശേഖരപുരം",7],["G02026","Kulathupuzha","കുളത്തുപ്പുഴ",0],["G02065","Kummil","കുമ്മിൾ",1],["G02044","Kundara","കുണ്ടറ",3],["G02011","Kunnathoor","കുന്നത്തൂർ",9],["G02053","Mayyanad","മയ്യനാട്",6],["G02016","Melila","മേലില",10],["G02047","Munroethuruth","മൺറോതുരുത്ത്",3],["G02017","Mylom","മൈലം",10],["G02013","Mynagappally","മൈനാഗപ്പള്ളി",9],["G02057","Nedumbana","നെടുമ്പന",6],["G02038","Neduvathoor","നെടുവത്തൂർ",5],["G02052","Neendakara","നീണ്ടകര",2],["G02064","Nilamel","നിലമേൽ",1],["G02001","Oachira","ഓച്ചിറ",7],["G02042","Panayam","പനയം",3],["G02051","Panmana","പന്മന",2],["G02025","Pathanapuram","പത്തനാപുരം",8],["G02024","Pattazhi","പട്ടാഴി",8],["G02023","Pattazhi Vadakkekara","പട്ടാഴി വടക്കേക്കര",8],["G02019","Pavithreswaram","പവിത്രേശ്വരം",10],["G02045","Perayam","പേരയം",3],["G02043","Perinad","പെരിനാട്",3],["G02022","Piravanthur","പിറവന്തൂർ",8],["G02066","Poothakkulam","പൂതക്കുളം",4],["G02035","Pooyappally","പൂയപ്പള്ളി",5],["G02010","Poruvazhi","പോരുവഴി",9],["G02007","Sasthamcotta","ശാസ്താംകോട്ട",9],["G02012","Sooranad North","ശൂരനാട് വടക്ക്",9],["G02009","Sooranad South","ശൂരനാട് തെക്ക്",9],["G02021","Talavoor","തലവൂർ",8],["G02003","Thazhava","തഴവ",7],["G02048","Thekkumbhagam","തെക്കുംഭാഗം",2],["G02032","Thenmala","തെന്മല",0],["G02050","Thevalakkara","തേവലക്കര",2],["G02006","Thodiyoor","തൊടിയൂർ",7],["G02041","Thrikkaruva","തൃക്കരുവ",3],["G02055","Thrikkovilvattom","തൃക്കോവിൽവട്ടം",6],["G02014","Ummannoor","ഉമ്മന്നൂർ",10],["G02062","Velinalloor","വെളിനല്ലൂർ",1],["G02034","Veliyam","വെളിയം",5],["G02015","Vettikavala","വെട്ടിക്കവല",10],["G02020","Vilakkudy","വിളക്കുടി",8],["G02008","West Kallada","പടിഞ്ഞാറെ കല്ലട",9],["G02027","Yeroor","ഏരൂർ",0]]},{"d":"Pathanamthitta","m":"പത്തനംതിട്ട","b":[["Elanthoor","ഇലന്തൂർ"],["Koipuram","കോയിപ്രം"],["Konni","കോന്നി"],["Mallappally","മല്ലപ്പള്ളി"],["Pandalam","പന്തളം"],["Parakkode","പറക്കോട്"],["Pulikeezhu","പുളിക്കീഴ്"],["Ranni","റാന്നി"]],"g":[["G03001","Anikkadu","ആനിക്കാട്",3],["G03046","Aranmula","ആറന്മുള",4],["G03036","Aruvappulam","അരുവാപ്പുലം",2],["G03013","Ayiroor","അയിരൂർ",1],["G03020","Chenneerkara","ചെന്നീർക്കര",0],["G03022","Cherukole","ചെറുകോൽ",0],["G03031","Chittar","ചിറ്റാർ",7],["G03049","Earathu","ഏറത്ത്",5],["G03021","Elanthoor","ഇലന്തൂർ",0],["G03048","Enadimangalam","ഏനാദിമംഗലം",5],["G03014","Eraviperoor","ഇരവിപേരൂർ",1],["G03050","Ezhamkulam","ഏഴംകുളം",5],["G03017","Ezhumattoor","എഴുമറ്റൂർ",1],["G03051","Kadambanad","കടമ്പനാട്",5],["G03008","Kadapra","കടപ്ര",6],["G03052","Kalanjoor","കലഞ്ഞൂർ",5],["G03004","Kallooppara","കല്ലൂപ്പാറ",3],["G03002","Kaviyoor","കവിയൂർ",3],["G03053","Kodumon","കൊടുമൺ",5],["G03015","Koipram","കോയിപ്രം",1],["G03035","Konni","കോന്നി",2],["G03003","Kottanad","കൊറ്റനാട്",3],["G03005","Kottangal","കോട്ടാങ്ങൽ",3],["G03023","Kozhanchery","കോഴഞ്ചേരി",0],["G03045","Kulanada","കുളനട",4],["G03006","Kunnanthanam","കുന്നന്താനം",3],["G03009","Kuttoor","കുറ്റൂർ",6],["G03041","Malayalapuzha","മലയാലപ്പുഴ",2],["G03007","Mallappally","മല്ലപ്പള്ളി",3],["G03024","Mallappuzhassery","മല്ലപ്പുഴശ്ശേരി",0],["G03047","Mezhuvely","മെഴുവേലി",4],["G03038","Mylapra","മൈലപ്ര",2],["G03033","Naranammuzhi","നാറാണംമൂഴി",7],["G03025","Naranganam","നാരങ്ങാനം",0],["G03011","Nedumpram","നെടുമ്പ്രം",6],["G03010","Niranam","നിരണം",6],["G03019","Omalloor","ഓമല്ലൂർ",0],["G03054","Pallikkal","പള്ളിയ്ക്കൽ",5],["G03042","Panthalam Thekkekkara","പന്തളം തെക്കേക്കര",4],["G03012","Peringara","പെരിങ്ങര",6],["G03037","Pramadam","പ്രമാടം",2],["G03018","Puramattam","പുറമറ്റം",1],["G03027","Ranni","റാന്നി",7],["G03028","Ranni Angadi","റാന്നി അങ്ങാടി",7],["G03026","Ranni Pazhavangadi","റാന്നി പഴവങ്ങാടി",7],["G03029","Ranni Perunadu","റാന്നി പെരുനാട്",7],["G03032","Seethathodu","സീതത്തോട്",7],["G03040","Thannithodu","തണ്ണിത്തോട്",2],["G03016","Thottappuzhassery","തോട്ടപ്പുഴശ്ശേരി",1],["G03044","Thumpamon","തുമ്പമൺ",4],["G03030","Vadasserikkara","വടശ്ശേരിക്കര",7],["G03039","Vallikkodu","വള്ളിക്കോട്",2],["G03034","Vechoochira","വെച്ചൂച്ചിറ",7]]},{"d":"Alappuzha","m":"ആലപ്പുഴ","b":[["Ambalappuzha","അമ്പലപ്പുഴ"],["Aryad","ആര്യാട്"],["Bharanikkavu","ഭരണിക്കാവ്"],["Champakulam","ചമ്പക്കുളം"],["Chengannur","ചെങ്ങന്നൂർ"],["Haripad","ഹരിപ്പാട്"],["Kanjikuzhy","കഞ്ഞിക്കുഴി"],["Mavelikkara","മാവേലിക്കര"],["Muthukulam","മുതുകുളം"],["Pattanakkad","പട്ടണക്കാട്"],["Thycattussery","തൈക്കാട്ടുശ്ശേരി"],["Veliyanad","വെളിയനാട്"]],"g":[["G04040","Ala","ആല",4],["G04023","Ambalapuzha North","അമ്പലപ്പുഴ വടക്ക്",0],["G04022","Ambalapuzha South","അമ്പലപ്പുഴ തെക്ക്",0],["G04070","Arattupuzha","ആറാട്ടുപുഴ",8],["G04006","Aroor","അരൂർ",9],["G04001","Arukutty","അരൂകുറ്റി",10],["G04018","Aryad","ആര്യാട്",1],["G04063","Bharanikkavu","ഭരണിക്കാവ്",2],["G04042","Budhanoor","ബുധനൂർ",4],["G04029","Champakulam","ചമ്പക്കുളം",3],["G04002","Chennam Pallipuram","ചേന്നംപള്ളിപ്പുറം",10],["G04057","Chennithala Thripperumthura","ചെന്നിത്തല-തൃപ്പെരുന്തുറ",7],["G04068","Cheppad","ചേപ്പാട്",8],["G04039","Cheriyanadu","ചെറിയനാട്",4],["G04014","Cherthala South","ചേർത്തല തെക്ക്",6],["G04053","Cheruthana","ചെറുതന",5],["G04056","Chettikulangara","ചെട്ടികുളങ്ങര",7],["G04073","Chingoli","ചിങ്ങോലി",8],["G04060","Chunakkara","ചുനക്കര",2],["G04072","Devikulangara","ദേവികുളങ്ങര",8],["G04027","Edathwa","എടത്വ",3],["G04007","Ezhupunna","എഴുപുന്ന",9],["G04016","Kadakarappally","കടക്കരപ്പള്ളി",6],["G04028","Kainakari","കൈനകരി",3],["G04067","Kandalloor","കണ്ടല്ലൂർ",8],["G04013","Kanjikuzhi","കഞ്ഞിക്കുഴി",6],["G04047","Karthikapally","കാർത്തികപ്പള്ളി",5],["G04050","Karuvatta","കരുവാറ്റ",5],["G04033","Kavalam","കാവാലം",11],["G04009","Kodamthuruthu","കോടംതുരുത്ത്",9],["G04071","Krishnapuram","കൃഷ്ണപുരം",8],["G04049","Kumarapuram","കുമാരപുരം",5],["G04008","Kuthiyathodu","കുത്തിയതോട്",9],["G04019","Mannancherry","മണ്ണഞ്ചേരി",1],["G04059","Mannar","മാന്നാർ",7],["G04015","Mararikulam North","മാരാരിക്കുളം വടക്ക്",6],["G04020","Mararikulam South","മാരാരിക്കുളം തെക്ക്",1],["G04055","Mavelikkara Thekkekkara","മാവേലിക്കര തെക്കേക്കര",7],["G04021","Muhamma","മുഹമ്മ",1],["G04045","Mulakkuzha","മുളക്കുഴ",4],["G04069","Muthukulam","മുതുകുളം",8],["G04036","Muttar","മുട്ടാർ",11],["G04032","Nedumudi","നെടുമുടി",3],["G04035","Neelamperoor","നീലംപേരൂർ",11],["G04061","Nooranadu","നൂറനാട്",2],["G04062","Palamel","പാലമേൽ",2],["G04052","Pallippadu","പള്ളിപ്പാട്",5],["G04003","Panavalli","പാണാവള്ളി",10],["G04043","Pandanad","പാണ്ടനാട്",4],["G04066","Pathiyoor","പത്തിയൂർ",8],["G04011","Pattanakkad","പട്ടണക്കാട്",9],["G04004","Perumbalam","പെരുമ്പളം",10],["G04034","Pulinkunnu","പുളിങ്കുന്ന്",11],["G04041","Puliyoor","പുലിയൂർ",4],["G04025","Punnapra North","പുന്നപ്ര വടക്ക്",0],["G04024","Punnapra South","പുന്നപ്ര തെക്ക്",0],["G04026","Purakkad","പുറക്കാട്",0],["G04037","Ramankari","രാമങ്കരി",11],["G04005","Thaikkattussery","തൈക്കാട്ടുശ്ശേരി",10],["G04030","Thakazhy","തകഴി",3],["G04031","Thalavady","തലവടി",3],["G04064","Thamarakkulam","താമരക്കുളം",2],["G04017","Thanneermukkam","തണ്ണീർമുക്കം",6],["G04058","Thazhakkara","തഴക്കര",7],["G04044","Thiruvanvandoor","തിരുവൻവണ്ടൂർ",4],["G04010","Thuravoor","തുറവൂർ",9],["G04048","Trikkunnappuzha","തൃക്കുന്നപ്പുഴ",5],["G04065","Vallikkunnam","വള്ളിക്കുന്നം",2],["G04012","Vayalar","വയലാർ",9],["G04054","Veeyapuram","വീയപുരം",5],["G04038","Veliyanadu","വെളിയനാട്",11],["G04046","Venmony","വെണ്മണി",4]]},{"d":"Kottayam","m":"കോട്ടയം","b":[["Erattupetta","ഈരാറ്റുപേട്ട"],["Ettumanoor","ഏറ്റുമാനൂർ"],["Kaduthuruthy","കടുത്തുരുത്തി"],["Kanjirappally","കാഞ്ഞിരപ്പള്ളി"],["Lalam","ളാലം"],["Madappally","മാടപ്പള്ളി"],["Pallom","പള്ളം"],["Pampady","പാമ്പാടി"],["Uzhavoor","ഉഴവൂർ"],["Vaikom","വൈക്കം"],["Vazhoor","വാഴൂർ"]],"g":[["G05043","Akalakkunnam","അകലക്കുന്നം",7],["G05016","Arpookkara","ആർപ്പൂക്കര",1],["G05017","Athirampuzha","അതിരമ്പുഴ",1],["G05073","Ayarkunnam","അയർക്കുന്നം",6],["G05019","Aymanam","അയ്മനം",1],["G05028","Bharananganam","ഭരണങ്ങാനം",4],["G05002","Chempu","ചെമ്പ്",9],["G05056","Chirakkadavu","ചിറക്കടവ്",10],["G05044","Elikkulam","എലിക്കുളം",7],["G05063","Erumely","എരുമേലി",3],["G05031","Kadanadu","കടനാട്",4],["G05020","Kadaplamattom","കടപ്ലാമറ്റം",8],["G05007","Kaduthuruthy","കടുത്തുരുത്തി",2],["G05008","Kallara","കല്ലറ",2],["G05022","Kanakkary","കാണക്കാരി",8],["G05057","Kangazha","കങ്ങഴ",10],["G05064","Kanjirappally","കാഞ്ഞിരപ്പള്ളി",3],["G05029","Karoor","കരൂർ",4],["G05061","Karukachal","കറുകച്ചാൽ",10],["G05049","Kidangoor","കിടങ്ങൂർ",7],["G05045","Kooroppada","കൂരോപ്പട",7],["G05065","Koottickal","കൂട്ടിക്കൽ",3],["G05067","Koruthode","കോരുത്തോട്",3],["G05030","Kozhuvanal","കൊഴുവനാൽ",4],["G05014","Kumarakom","കുമരകം",1],["G05024","Kuravilangadu","കുറവിലങ്ങാട്",8],["G05069","Kurichy","കുറിച്ചി",6],["G05051","Madappally","മാടപ്പള്ളി",5],["G05048","Manarcadu","മണർകാട്",7],["G05062","Manimala","മണിമല",3],["G05027","Manjoor","മാഞ്ഞൂർ",8],["G05021","Marangattupally","മരങ്ങാട്ടുപിള്ളി",8],["G05003","Maravanthuruthu","മറവൻതുരുത്ത്",9],["G05032","Meenachil","മീനച്ചിൽ",4],["G05050","Meenadom","മീനടം",7],["G05034","Melukavu","മേലുകാവ്",0],["G05035","Moonnilavu","മൂന്നിലവ്",0],["G05009","Mulakkulam","മുളക്കുളം",2],["G05066","Mundakayam","മുണ്ടക്കയം",3],["G05033","Mutholy","മുത്തോലി",4],["G05058","Nedumkunnam","നെടുംകുന്നം",10],["G05013","Neendoor","നീണ്ടൂർ",1],["G05010","Njeezhoor","ഞീഴൂർ",2],["G05052","Paippadu","പായിപ്പാട്",5],["G05047","Pallickathodu","പള്ളിക്കത്തോട്",7],["G05046","Pampady","പാമ്പാടി",7],["G05070","Panachikadu","പനച്ചിക്കാട്",6],["G05068","Parathodu","പാറത്തോട്",3],["G05036","Poonjar","പൂഞ്ഞാർ",0],["G05037","Poonjar Thekkekara","പൂഞ്ഞാർ തെക്കേക്കര",0],["G05071","Puthuppally","പുതുപ്പള്ളി",6],["G05026","Ramapuram","രാമപുരം",8],["G05004","TV Puram","ടി.വി. പുരം",9],["G05039","Teekoy","തീക്കോയി",0],["G05040","Thalanadu","തലനാട്",0],["G05041","Thalappalam","തലപ്പലം",0],["G05001","Thalayazham","തലയാഴം",9],["G05011","Thalayolaparambu","തലയോലപ്പറമ്പ്",2],["G05042","Thidanadu","തിടനാട്",0],["G05015","Thiruvarppu","തിരുവാർപ്പ്",1],["G05053","Thrikkodithanam","തൃക്കൊടിത്താനം",5],["G05006","Udayanapuram","ഉദയനാപുരം",9],["G05025","Uzhavoor","ഉഴവൂർ",8],["G05054","Vakathanam","വാകത്താനം",5],["G05055","Vazhapally","വാഴപ്പള്ളി",5],["G05060","Vazhoor","വാഴൂർ",10],["G05005","Vechoor","വെച്ചൂർ",9],["G05023","Veliyannoor","വെളിയന്നൂർ",8],["G05104","Vellavoor","വെള്ളാവൂർ",10],["G05012","Velloor","വെള്ളൂർ",2],["G05072","Vijayapuram","വിജയപുരം",6]]},{"d":"Idukki","m":"ഇടുക്കി","b":[["Adimali","അടിമാലി"],["Azhutha","അഴുത"],["Devikulam","ദേവികുളം"],["Elamdesam","ഇളംദേശം"],["Idukki","ഇടുക്കി"],["Kattappana","കട്ടപ്പന"],["Nedumkandam","നെടുങ്കണ്ടം"],["Thodupuzha","തൊടുപുഴ"]],"g":[["G06001","Adimali","അടിമാലി",0],["G06025","Alakode","ആലക്കോട്",3],["G06031","Arakulam","അറക്കുളം",4],["G06040","Ayyappankovil","അയ്യപ്പൻ കോവിൽ",5],["G06003","Baisonvalley","ബൈസൺ വാലി",0],["G06041","Chakkupallam","ചക്കുപള്ളം",5],["G06011","Chinnakkanal","ചിന്നക്കനാൽ",2],["G06013","Devikulam","ദേവികുളം",2],["G06014","Edamalakkudi","ഇടമലക്കുടി",2],["G06044","Edavetty","ഇടവെട്ടി",7],["G06052","Elappara","ഏലപ്പാറ",1],["G06039","Erattayar","ഇരട്ടയാർ",5],["G06032","Kamakshy","കാമാക്ഷി",4],["G06038","Kanchiyar","കാഞ്ചിയാർ",5],["G06029","Kanjikkuzhy","കഞ്ഞിക്കുഴി",4],["G06008","Kanthalloor","കാന്തല്ലൂർ",2],["G06027","Karimannoor","കരിമണ്ണൂർ",3],["G06045","Karimkunnam","കരിങ്കുന്നം",7],["G06017","Karunapuram","കരുണാപുരം",6],["G06024","Kodikulam","കോടിക്കുളം",3],["G06050","Kokkayar","കൊക്കയാർ",1],["G06002","Konnathady","കൊന്നത്തടി",0],["G06028","Kudayathoor","കുടയത്തൂർ",3],["G06042","Kumaramangalam","കുമാരമംഗലം",7],["G06049","Kumily","കുമിളി",1],["G06046","Manakkad","മണക്കാട്",7],["G06012","Mankulam","മാങ്കുളം",2],["G06006","Marayoor","മറയൂർ",2],["G06034","Mariyapuram","മരിയാപുരം",4],["G06007","Munnar","മൂന്നാർ",2],["G06043","Muttom","മുട്ടം",7],["G06019","Nedumkandom","നെടുങ്കണ്ടം",6],["G06005","Pallivasal","പള്ളിവാസൽ",0],["G06015","Pampadumpara","പാമ്പാടുംപാറ",6],["G06051","Peermade","പീരുമേട്",1],["G06048","Peruvanthanam","പെരുവന്താനം",1],["G06047","Purapuzha","പുറപ്പുഴ",7],["G06018","Rajakkad","രാജാക്കാട്",6],["G06021","Rajakumary","രാജകുമാരി",6],["G06010","Santhanpara","ശാന്തൻപാറ",2],["G06016","Senapathy","സേനാപതി",6],["G06020","Udumbanchola","ഉടുമ്പൻചോല",6],["G06023","Udumbannoor","ഉടുമ്പന്നൂർ",3],["G06036","Upputhara","ഉപ്പുതറ",5],["G06037","Vandanmedu","വണ്ടൻമേട്",5],["G06053","Vandiperiyar","വണ്ടിപ്പെരിയാർ",1],["G06022","Vannappuram","വണ്ണപ്പുറം",3],["G06030","Vathikudy","വാത്തിക്കുടി",4],["G06009","Vattavada","വട്ടവട",2],["G06033","Vazhathope","വാഴത്തോപ്പ്",4],["G06004","Vellathooval","വെള്ളത്തൂവൽ",0],["G06026","Velliyamattom","വെള്ളിയാമറ്റം",3]]},{"d":"Ernakulam","m":"എറണാകുളം","b":[["Alangad","ആലങ്ങാട്"],["Angamaly","അങ്കമാലി"],["Edappally","ഇടപ്പള്ളി"],["Koovappady","കൂവപ്പടി"],["Kothamangalam","കോതമംഗലം"],["Mulanthuruthy","മുളന്തുരുത്തി"],["Muvattupuzha","മൂവാറ്റുപുഴ"],["Palluruthy","പള്ളുരുത്തി"],["Pampakuda","പാമ്പാക്കുട"],["Parakkadavu","പാറക്കടവ്"],["Paravur","പറവൂർ"],["Vadavucode","വടവുകോട്"],["Vazhakulam","വാഴക്കുളം"],["Vypin","വൈപ്പിൻ"]],"g":[["G07052","Aikkaranadu","ഐക്കരനാട്",11],["G07008","Alangad","ആലങ്ങാട്",0],["G07046","Amballur","ആമ്പല്ലൂർ",5],["G07078","Arakkuzha","ആരക്കുഴ",6],["G07018","Asamannur","അശമന്നൂർ",3],["G07077","Avoly","ആവോലി",6],["G07081","Ayavana","ആയവന",6],["G07014","Ayyampuzha","അയ്യമ്പുഴ",1],["G07039","Chellanam","ചെല്ലാനം",7],["G07001","Chendamangalam","ചേന്ദമംഗലം",10],["G07071","Chengamanadu","ചെങ്ങമനാട്",9],["G07031","Cherannalloor","ചേരാനല്ലൂർ",2],["G07005","Chittattukara","ചിറ്റാട്ടുകര",10],["G07027","Choornikkara","ചൂർണ്ണിക്കര",12],["G07044","Chottanikara","ചോറ്റാനിക്കര",5],["G07045","Edakkattuvayal","എടക്കാട്ടുവയൽ",5],["G07028","Edathala","എടത്തല",12],["G07036","Edavanakad","എടവനക്കാട്",13],["G07033","Elamkunnapuzha","എളങ്കുന്നപ്പുഴ",2],["G07064","Elanji","ഇലഞ്ഞി",8],["G07003","Ezhikkara","ഏഴിക്കര",10],["G07030","Kadamakkudy","കടമക്കുടി",2],["G07009","Kadungalloor","കടുങ്ങല്ലൂർ",0],["G07016","Kalady","കാലടി",1],["G07080","Kalloorkkad","കല്ലൂർക്കാട്",6],["G07015","Kanjoor","കാഞ്ഞൂർ",1],["G07013","Karukutty","കറുകുറ്റി",1],["G07006","Karumalloor","കരുമാല്ലൂർ",0],["G07057","Kavalangad","കവളങ്ങാട്",4],["G07059","Keerampara","കീരംപാറ",4],["G07029","Keezhmadu","കീഴ്മാട്",12],["G07026","Kizhakkambalam","കിഴക്കമ്പലം",12],["G07022","Koovappady","കൂവപ്പടി",3],["G07063","Kottappady","കോട്ടപ്പടി",4],["G07002","Kottuvally","കോട്ടുവള്ളി",10],["G07041","Kumbalam","കുമ്പളം",7],["G07040","Kumbalanghy","കുമ്പളങ്ങി",7],["G07053","Kunnathunad","കുന്നത്തുനാട്",11],["G07074","Kunnukara","കുന്നുകര",9],["G07062","Kuttampuzha","കുട്ടമ്പുഴ",4],["G07038","Kuzhuppilly","കുഴുപ്പിള്ളി",13],["G07017","Malayattoor-Neeleswaram","മലയാറ്റൂർ-നീലീശ്വരം",1],["G07047","Maneedu","മണീട്",5],["G07082","Manjalloor","മഞ്ഞള്ളൂർ",6],["G07012","Manjapra","മഞ്ഞപ്ര",1],["G07083","Marady","മാറാടി",6],["G07051","Mazhuvanoor","മഴുവന്നൂർ",11],["G07010","Mookkannoor","മൂക്കന്നൂർ",1],["G07019","Mudakkuzha","മുടക്കുഴ",3],["G07043","Mulamthuruthy","മുളന്തുരുത്തി",5],["G07032","Mulavukadu","മുളവുകാട്",2],["G07035","Nayarambalam","നായരമ്പലം",13],["G07072","Nedumbassery","നെടുമ്പാശ്ശേരി",9],["G07055","Nellikuzhy","നെല്ലിക്കുഴി",4],["G07034","Njarackal","ഞാറക്കൽ",13],["G07023","Okkal","ഒക്കൽ",3],["G07054","Paingottoor","പൈങ്ങോട്ടൂർ",4],["G07079","Paipra","പായിപ്ര",6],["G07068","Palakuzha","പാലക്കുഴ",8],["G07061","Pallarimangalam","പല്ലാരിമംഗലം",4],["G07037","Pallippuram","പള്ളിപ്പുറം",13],["G07069","Pampakuda","പാമ്പാക്കുട",8],["G07073","Parakkadavu","പാറക്കടവ്",9],["G07056","Pindimana","പിണ്ടിമന",4],["G07048","Poothrika","പൂതൃക്ക",11],["G07060","Pothanikkad","പോത്താനിക്കാട്",4],["G07076","Puthenvelikkara","പുത്തൻവേലിക്കര",9],["G07070","Ramamangalam","രാമമംഗലം",8],["G07021","Rayamangalam","രായമംഗലം",3],["G07075","Sreemoolanagaram","ശ്രീമൂലനഗരം",9],["G07066","Thirumaradi","തിരുമാറാടി",8],["G07049","Thiruvaniyoor","തിരുവാണിയൂർ",11],["G07011","Thuravoor","തുറവൂർ",1],["G07042","Udayamperoor","ഉദയംപേരൂർ",5],["G07004","Vadakkekkara","വടക്കേക്കര",10],["G07050","Vadavukode-Puthencruz","വടവുകോട്-പുത്തൻകുരിശ്",11],["G07084","Valakom","വാളകം",6],["G07058","Varapetty","വാരപ്പെട്ടി",4],["G07007","Varapuzha","വരാപ്പുഴ",0],["G07025","Vazhakkulam","വാഴക്കുളം",12],["G07024","Vengola","വെങ്ങോല",12],["G07020","Vengoor","വേങ്ങൂർ",3]]},{"d":"Thrissur","m":"തൃശ്ശൂർ","b":[["Anthikkad","അന്തിക്കാട്"],["Chalakudy","ചാലക്കുടി"],["Chavakkad","ചാവക്കാട്"],["Cherpu","ചേർപ്പ്"],["Chowannur","ചൊവ്വന്നൂർ"],["Irinjalakuda","ഇരിങ്ങാലക്കുട"],["Kodakara","കൊടകര"],["Mala","മാള"],["Mathilakam","മതിലകം"],["Mullassery","മുല്ലശ്ശേരി"],["Ollukkara","ഒല്ലൂക്കര"],["Pazhayannur","പഴയന്നൂർ"],["Puzhakkal","പുഴക്കൽ"],["Thalikkulam","തളിക്കുളം"],["Vellangallur","വെള്ളാങ്ങല്ലൂർ"],["Wadakkanchery","വടക്കാഞ്ചേരി"]],"g":[["G08031","Adat","അടാട്ട്",12],["G08062","Alagappanagar","അളഗപ്പനഗർ",6],["G08078","Aloor","ആളൂർ",7],["G08079","Annamanada","അന്നമനട",7],["G08053","Anthikkad","അന്തിക്കാട്",0],["G08057","Arimbur","അരിമ്പൂർ",0],["G08088","Athirappilly","അതിരപ്പിള്ളി",1],["G08032","Avanur","അവണൂർ",12],["G08058","Avinissery","അവിണിശ്ശേരി",3],["G08055","Chazhur","ചാഴൂർ",0],["G08021","Chelakkara","ചേലക്കര",11],["G08059","Cherpu","ചേർപ്പ്",3],["G08006","Choondal","ചൂണ്ടൽ",4],["G08007","Chowannur","ചൊവ്വന്നൂർ",4],["G08014","Desamangalam","ദേശമംഗലം",15],["G08046","Edathiruthy","എടത്തിരുത്തി",8],["G08051","Edavilangu","എടവിലങ്ങ്",8],["G08037","Elavally","എളവള്ളി",9],["G08041","Engandiyoor","ഏങ്ങണ്ടിയൂർ",13],["G08052","Eriyad","എറിയാട്",8],["G08015","Erumapetty","എരുമപ്പെട്ടി",15],["G08012","Kadangode","കടങ്ങോട്",4],["G08001","Kadappuram","കടപ്പുറം",2],["G08008","Kadavalloor","കടവല്ലൂർ",4],["G08083","Kadukutty","കാടുകുറ്റി",1],["G08047","Kaipamangalam","കയ്പമംഗലം",8],["G08033","Kaiparambu","കയ്പറമ്പ്",12],["G08009","Kandanassery","കണ്ടാണശ്ശേരി",4],["G08069","Karalam","കാറളം",5],["G08010","Kattakampal","കാട്ടകാമ്പാൽ",4],["G08070","Kattoor","കാട്ടൂർ",5],["G08063","Kodakara","കൊടകര",6],["G08084","Kodassery","കോടശ്ശേരി",1],["G08036","Kolazhy","കോലഴി",12],["G08023","Kondazhy","കൊണ്ടാഴി",11],["G08085","Koratty","കൊരട്ടി",1],["G08080","Kuzhur","കുഴൂർ",7],["G08027","Madakkathara","മാടക്കത്തറ",10],["G08081","Mala","മാള",7],["G08056","Manalur","മണലൂർ",0],["G08048","Mathilakam","മതിലകം",8],["G08064","Mattathur","മറ്റത്തൂർ",6],["G08086","Meloor","മേലൂർ",1],["G08034","Mulamkunnathukavu","മുളങ്കുന്നത്തുകാവ്",12],["G08038","Mullassery","മുല്ലശ്ശേരി",9],["G08017","Mullurkkara","മുള്ളൂർക്കര",15],["G08071","Muriyad","മുരിയാട്",5],["G08028","Nadathara","നടത്തറ",10],["G08044","Nattika","നാട്ടിക",13],["G08065","Nenmanikkara","നെന്മണിക്കര",6],["G08002","Orumanayoor","ഒരുമനയൂർ",2],["G08073","Padiyoor","പടിയൂർ",14],["G08029","Pananchery","പാണഞ്ചേരി",10],["G08024","Panjal","പാഞ്ഞാൾ",11],["G08060","Paralam","പാറളം",3],["G08072","Parappookkara","പറപ്പൂക്കര",5],["G08087","Pariyaram","പരിയാരം",1],["G08039","Pavaratty","പാവറട്ടി",9],["G08025","Pazhayannur","പഴയന്നൂർ",11],["G08049","Perinjanam","പെരിഞ്ഞനം",8],["G08074","Poomangalam","പൂമംഗലം",14],["G08011","Porkulam","പോർക്കുളം",4],["G08082","Poyya","പൊയ്യ",7],["G08066","Pudukkad","പുതുക്കാട്",6],["G08003","Punnayoor","പുന്നയൂർ",2],["G08004","Punnayoorkulam","പുന്നയൂർക്കുളം",2],["G08075","Puthenchira","പുത്തൻചിറ",14],["G08030","Puthur","പുത്തൂർ",10],["G08050","Sree Narayanapuram","ശ്രീനാരായണപുരം",8],["G08043","Thalikulam","തളിക്കുളം",13],["G08054","Thanniam","താന്ന്യം",0],["G08018","Thekkumkara","തെക്കുംകര",15],["G08026","Thiruvilwamala","തിരുവില്ല്വാമല",11],["G08035","Tholur","തോളൂർ",12],["G08067","Thrikkur","തൃക്കൂർ",6],["G08005","Vadakkekkad","വടക്കേക്കാട്",2],["G08042","Vadanappilly","വാടാനപ്പിള്ളി",13],["G08045","Valappad","വലപ്പാട്",13],["G08061","Vallachira","വല്ലച്ചിറ",3],["G08022","Vallathole Nagar","വള്ളത്തോൾനഗർ",11],["G08068","Varantharappilly","വരന്തരപ്പിള്ളി",6],["G08019","Varavoor","വരവൂർ",15],["G08076","Vellangalur","വെള്ളാങ്കല്ലൂർ",14],["G08077","Velookkara","വേളൂക്കര",14],["G08013","Velur","വേലൂർ",4],["G08040","Venkitangu","വെങ്കിടങ്ങ്",9]]},{"d":"Palakkad","m":"പാലക്കാട്","b":[["Alathur","ആലത്തൂർ"],["Attappady","അട്ടപ്പാടി"],["Chittur","ചിറ്റൂർ"],["Kollengode","കൊല്ലങ്കോട്"],["Kuzhalmannam","കുഴൽമന്ദം"],["Malampuzha","മലമ്പുഴ"],["Mannarkkad","മണ്ണാർക്കാട്"],["Nemmara","നെന്മാറ"],["Ottappalam","ഒറ്റപ്പാലം"],["Palakkad","പാലക്കാട്"],["Pattambi","പട്ടാമ്പി"],["Sreekrishnapuram","ശ്രീകൃഷ്ണപുരം"],["Thrithala","തൃത്താല"]],"g":[["G09040","Agali","അഗളി",1],["G09078","Akathethara","അകത്തേത്തറ",5],["G09032","Alanallur","അലനല്ലൂർ",6],["G09084","Alathur","ആലത്തൂർ",0],["G09016","Ambalapara","അമ്പലപ്പാറ",8],["G09001","Anakkara","ആനക്കര",12],["G09017","Ananganadi","അനങ്ങനടി",8],["G09071","Ayiloor","അയിലൂർ",7],["G09018","Chalavara","ചളവറ",8],["G09002","Chalissery","ചാലിശ്ശേരി",12],["G09062","Elappully","എലപ്പുള്ളി",2],["G09073","Elavanchery","എലവഞ്ചേരി",7],["G09085","Erimayur","എരിമയൂർ",0],["G09057","Eruthampathy","എരുത്തേമ്പതി",2],["G09025","Kadampazhipuram","കടമ്പഴിപ്പുറം",11],["G09036","Kanhirapuzha","കാഞ്ഞിരപ്പുഴ",6],["G09056","Kannadi","കണ്ണാടി",4],["G09091","Kannambra","കണ്ണമ്പ്ര",0],["G09003","Kappoor","കപ്പൂർ",12],["G09029","Karakurussi","കാരാകുറുശ്ശി",11],["G09033","Karimba","കരിമ്പ",6],["G09026","Karimpuzha","കരിമ്പുഴ",11],["G09086","Kavassery","കാവശ്ശേരി",0],["G09046","Keralasseri","കേരളശ്ശേരി",9],["G09087","Kizhakkanchery","കിഴക്കഞ്ചേരി",0],["G09083","Kodumbu","കൊടുമ്പ്",5],["G09065","Koduvayur","കൊടുവായൂർ",3],["G09064","Kollengode","കൊല്ലങ്കോട്",3],["G09045","Kongad","കോങ്ങാട്",9],["G09008","Koppam","കൊപ്പം",10],["G09034","Kottappadam","കോട്ടോപ്പാടം",6],["G09050","Kottayi","കോട്ടായി",4],["G09058","Kozhinjampara","കൊഴിഞ്ഞാമ്പാറ",2],["G09009","Kulukkallur","കുലുക്കല്ലൂർ",10],["G09035","Kumaramputhur","കുമരംപുത്തൂർ",6],["G09051","Kuthanur","കുത്തന്നൂർ",4],["G09052","Kuzhalmannam","കുഴൽമന്ദം",4],["G09019","Lakkidi Peroor","ലക്കിടിപേരൂർ",8],["G09079","Malampuzha","മലമ്പുഴ",5],["G09048","Mankara","മങ്കര",9],["G09047","Mannoor","മണ്ണൂർ",9],["G09080","Marutharode","മരുതറോഡ്",5],["G09053","Mathoor","മാത്തൂർ",4],["G09075","Melarcode","മേലാർകോട്",7],["G09044","Mundur","മുണ്ടൂർ",9],["G09066","Muthalamada","മുതലമട",3],["G09010","Muthuthala","മുതുതല",10],["G09004","Nagalassery","നാഗലശ്ശേരി",12],["G09059","Nalleppilly","നല്ലേപ്പിള്ളി",2],["G09023","Nellaya","നെല്ലായ",8],["G09072","Nelliyampathy","നെല്ലിയാമ്പതി",7],["G09076","Nemmara","നെന്മാറ",7],["G09011","Ongallur","ഓങ്ങല്ലൂർ",10],["G09074","Pallassena","പല്ലശ്ശന",7],["G09015","Parathur","പരുതൂർ",10],["G09049","Parli","പറളി",9],["G09070","Pattanchery","പട്ടഞ്ചേരി",3],["G09005","Pattithara","പട്ടിത്തറ",12],["G09054","Peringottukurissi","പെരിങ്ങോട്ടുകുറിശ്ശി",4],["G09060","Perumatty","പെരുമാട്ടി",2],["G09069","Peruvemba","പെരുവെമ്പ്",3],["G09043","Pirayiri","പിരായിരി",9],["G09063","Polppulli","പൊൽപ്പുള്ളി",2],["G09031","Pookottukavu","പൂക്കോട്ടുകാവ്",11],["G09067","Pudunagaram","പുതുനഗരം",3],["G09081","Puduppariyaram","പുതുപ്പരിയാരം",5],["G09082","Pudusserri","പുതുശ്ശേരി",5],["G09088","Puthukode","പുതുക്കോട്",0],["G09041","Puthur","പുതൂർ",1],["G09042","Sholayar","ഷോളയൂർ",1],["G09027","Sreekrishnapuram","ശ്രീകൃഷ്ണപുരം",11],["G09089","Tarur","തരൂർ",0],["G09038","Thachampara","തച്ചമ്പാറ",6],["G09030","Thachanattukara","തച്ചനാട്ടുകര",6],["G09039","Thenkara","തെങ്കര",6],["G09055","Thenkurissi","തേങ്കുറിശ്ശി",4],["G09006","Thirumittacode","തിരുമിറ്റക്കോട്",12],["G09013","Thiruvegappura","തിരുവേഗപ്പുറ",10],["G09021","Thrikkadeeri","തൃക്കടീരി",8],["G09007","Thrithala","തൃത്താല",12],["G09061","Vadakarapathy","വടകരപ്പതി",2],["G09090","Vadakkenchery","വടക്കഞ്ചേരി",0],["G09068","Vadavannur","വടവന്നൂർ",3],["G09022","Vallapuzha","വല്ലപ്പുഴ",8],["G09077","Vandazhy","വണ്ടാഴി",7],["G09020","Vaniyamkulam","വാണിയംകുളം",8],["G09028","Vellinezhi","വെള്ളിനേഴി",11],["G09014","Vilayur","വിളയൂർ",10]]},{"d":"Malappuram","m":"മലപ്പുറം","b":[["Areekode","അരീക്കോട്"],["Kalikavu","കാളികാവ്"],["Kondotty","കൊണ്ടോട്ടി"],["Kuttippuram","കുറ്റിപ്പുറം"],["Malappuram","മലപ്പുറം"],["Mankada","മങ്കട"],["Nilambur","നിലമ്പൂർ"],["Perinthalmanna","പെരിന്തൽമണ്ണ"],["Perumpadappu","പെരുമ്പടപ്പ്"],["Ponnani","പൊന്നാനി"],["Tanur","താനൂർ"],["Tirur","തിരൂർ"],["Tirurangadi","തിരൂരങ്ങാടി"],["Vengara","വേങ്ങര"],["Wandoor","വണ്ടൂർ"]],"g":[["G10072","Abdurahiman Nagar","അബ്ദുറഹിമാൻ നഗർ",13],["G10096","Alamkode","ആലംകോട്",8],["G10043","Aliparamba","ആലിപ്പറമ്പ്",7],["G10026","Amarambalam","അമരമ്പലം",1],["G10037","Anakayam","ആനക്കയം",4],["G10050","Angadippuram","അങ്ങാടിപ്പുറം",7],["G10029","Areekode","അരീക്കോട്",0],["G10057","Athavanad","ആതവനാട്",3],["G10006","Chaliyar","ചാലിയാർ",6],["G10034","Cheekkode","ചീക്കോട്",0],["G10015","Chelembra","ചേലേമ്പ്ര",2],["G10066","Cheriyamundam","ചെറിയമുണ്ടം",10],["G10008","Cherukavu","ചെറുകാവ്",2],["G10023","Chokkad","ചോക്കാട്",1],["G10005","Chungathara","ചുങ്കത്തറ",6],["G10003","Edakkara","എടക്കര",6],["G10028","Edapatta","എടപ്പറ്റ",1],["G10094","Edappal","എടപ്പാൾ",9],["G10078","Edarikkode","എടരിക്കോട്",13],["G10036","Edavanna","എടവണ്ണ",0],["G10058","Edayur","എടയൂർ",3],["G10044","Elamkulam","ഏലംകുളം",7],["G10059","Irumbiliyum","ഇരിമ്പിളിയം",3],["G10095","Kaladi","കാലടി",9],["G10022","Kalikavu","കാളികാവ്",1],["G10063","Kalpakancheri","കൽപ്പകഞ്ചേരി",3],["G10076","Kannamangalam","കണ്ണമംഗലം",13],["G10027","Karulai","കരുളായി",1],["G10024","Karuvarakundu","കരുവാരക്കുണ്ട്",1],["G10031","Kavanur","കാവനൂർ",0],["G10046","Keezhattur","കീഴാറ്റൂർ",7],["G10032","Keezhuparamba","കീഴുപറമ്പ്",0],["G10042","Kodur","കോഡൂർ",4],["G10052","Koottilangadi","കൂട്ടിലങ്ങാടി",5],["G10051","Kuruva","കുറുവ",5],["G10061","Kuttippuram","കുറ്റിപ്പുറം",3],["G10033","Kuzhimanna","കുഴിമണ്ണ",0],["G10055","Makkaraparamba","മക്കരപ്പറമ്പ്",5],["G10018","Mampad","മമ്പാട്",14],["G10087","Mangalam","മംഗലം",11],["G10056","Mankada","മങ്കട",5],["G10060","Marakkara","മാറാക്കര",3],["G10097","Maranchery","മാറഞ്ചേരി",8],["G10045","Melattur","മേലാറ്റൂർ",7],["G10081","Moonniyur","മൂന്നിയൂർ",12],["G10054","Moorkanade","മൂർക്കനാട്",5],["G10004","Moothedam","മൂത്തേടം",6],["G10038","Morayur","മൊറയൂർ",4],["G10014","Muthuvallur","മുതുവല്ലൂർ",2],["G10080","Nannambra","നന്നമ്പ്ര",12],["G10098","Nannamukku","നന്നംമുക്ക്",8],["G10068","Niramarutur","നിറമരുതൂർ",10],["G10077","Oorakam","ഊരകം",13],["G10041","Othukkungal","ഒതുക്കുങ്ങൽ",4],["G10067","Ozhoor","ഒഴൂർ",10],["G10009","Pallikkal","പള്ളിക്കൽ",2],["G10020","Pandikkad","പാണ്ടിക്കാട്",14],["G10073","Parappoor","പറപ്പൂർ",13],["G10071","Perumanna Klari","പെരുമണ്ണ ക്ലാരി",10],["G10099","Perumbadappu","പെരുമ്പടപ്പ്",8],["G10085","Peruvalloor","പെരുവള്ളൂർ",12],["G10039","Ponmala","പൊന്മള",4],["G10065","Ponmundam","പൊന്മുണ്ടം",10],["G10040","Pookkottur","പൂക്കോട്ടൂർ",4],["G10019","Porur","പോരൂർ",14],["G10002","Pothukal","പോത്തുകല്ല്",6],["G10049","Pulamanthole","പുലാമന്തോൾ",7],["G10012","Pulikkal","പുളിക്കൽ",2],["G10035","Pulpatta","പുൽപ്പറ്റ",0],["G10086","Purathoor","പുറത്തൂർ",11],["G10053","Puzhakkatiri","പുഴക്കാട്ടിരി",5],["G10092","Tavanur","തവനൂർ",9],["G10047","Tazhekkod","താഴേക്കോട്",7],["G10090","Thalakkad","തലക്കാട്",11],["G10069","Thanalur","താനാളൂർ",10],["G10082","Thenhippalam","തേഞ്ഞിപ്പാലം",12],["G10074","Thennela","തെന്നല",13],["G10091","Thirunavaya","തിരുനാവായ",11],["G10017","Thiruvali","തിരുവാലി",14],["G10021","Thrikkalangode","തൃക്കലങ്ങോട്",14],["G10088","Thrippengode","തൃപ്രങ്ങോട്",11],["G10025","Thuvoor","തുവ്വൂർ",1],["G10030","Urangattiri","ഊർങ്ങാട്ടിരി",0],["G10070","Valavannur","വളവന്നൂർ",10],["G10084","Vallikkunnu","വള്ളിക്കുന്ന്",12],["G10093","Vattamkulam","വട്ടംകുളം",9],["G10011","Vazhakkad","വാഴക്കാട്",2],["G10010","Vazhayoor","വാഴയൂർ",2],["G10001","Vazhikkadavu","വഴിക്കടവ്",6],["G10100","Veliyancode","വെളിയംകോട്",8],["G10075","Vengara","വേങ്ങര",13],["G10048","Vettattur","വെട്ടത്തൂർ",7],["G10089","Vettom","വെട്ടം",11],["G10016","Wandoor","വണ്ടൂർ",14]]},{"d":"Kozhikode","m":"കോഴിക്കോട്","b":[["Balussery","ബാലുശ്ശേരി"],["Chelannur","ചേളന്നൂർ"],["Koduvally","കൊടുവള്ളി"],["Kozhikode","കോഴിക്കോട്"],["Kunnamangalam","കുന്ദമംഗലം"],["Kunnummal","കുന്നുമ്മൽ"],["Melady","മേലടി"],["Panthalayani","പന്തലായനി"],["Perambra","പേരാമ്പ്ര"],["Thodannur","തോടന്നൂർ"],["Thuneri","തൂണേരി"],["Vadakara","വടകര"]],"g":[["G11043","Arikkulam","അരിക്കുളം",7],["G11046","Atholi","അത്തോളി",7],["G11019","Ayancheri","ആയഞ്ചേരി",9],["G11001","Azhiyur","അഴിയൂർ",11],["G11035","Balussery","ബാലുശ്ശേരി",0],["G11034","Chakkittapara","ചക്കിട്ടപ്പാറ",8],["G11030","Changaroth","ചങ്ങരോത്ത്",8],["G11068","Chathamangalam","ചാത്തമംഗലം",4],["G11005","Chekkiad","ചെക്യാട്",10],["G11048","Chelannur","ചേളന്നൂർ",1],["G11042","Chemanchery","ചേമഞ്ചേരി",7],["G11045","Chengottukavu","ചേങ്ങോട്ടുകാവ്",7],["G11028","Cheruvannur","ചെറുവണ്ണൂർ",8],["G11002","Chorode","ചോറോട്",11],["G11010","Edacheri","എടച്ചേരി",10],["G11003","Eramala","ഏറാമല",11],["G11072","Kadalundi","കടലുണ്ടി",3],["G11047","Kakkodi","കക്കോടി",1],["G11049","Kakkur","കാക്കൂർ",1],["G11066","Karassery","കാരശ്ശേരി",4],["G11061","Kattippara","കട്ടിപ്പാറ",2],["G11015","Kavilumpara","കാവിലുമ്പാറ",5],["G11014","Kayakkody","കായക്കൊടി",5],["G11031","Kayanna","കായണ്ണ",8],["G11024","Keezhariyur","കീഴരിയൂർ",6],["G11055","Kizhakkoth","കിഴക്കോത്ത്",2],["G11062","Kodanchery","കോടഞ്ചേരി",2],["G11063","Kodiyathur","കൊടിയത്തൂർ",4],["G11054","Koodaranhi","കൂടരഞ്ഞി",2],["G11041","Koorachundu","കൂരാച്ചുണ്ട്",0],["G11032","Koothali","കൂത്താളി",8],["G11037","Kottur","കോട്ടൂർ",0],["G11067","Kunnamangalam","കുന്ദമംഗലം",4],["G11012","Kunnummal","കുന്നുമ്മൽ",5],["G11064","Kuruvattoor","കുരുവട്ടൂർ",4],["G11016","Kuttiadi","കുറ്റ്യാടി",5],["G11056","Madavoor","മടവൂർ",2],["G11021","Maniyur","മണിയൂർ",9],["G11017","Maruthonkara","മരുതോങ്കര",5],["G11065","Mavoor","മാവൂർ",4],["G11027","Meppayur","മേപ്പയൂർ",6],["G11044","Moodadi","മൂടാടി",7],["G11011","Nadapuram","നാദാപുരം",10],["G11036","Naduvannur","നടുവണ്ണൂർ",0],["G11050","Nanminda","നന്മണ്ട",1],["G11051","Narikunni","നരിക്കുനി",1],["G11018","Narippatta","നരിപ്പറ്റ",5],["G11029","Nochad","നൊച്ചാട്",8],["G11075","Olavanna","ഒളവണ്ണ",3],["G11060","Omassery","ഓമശ്ശേരി",2],["G11004","Onchiyam","ഒഞ്ചിയം",11],["G11040","Panangad","പനങ്ങാട്",0],["G11033","Perambra","പേരാമ്പ്ര",8],["G11071","Perumanna","പെരുമണ്ണ",4],["G11070","Peruvayal","പെരുവയൽ",4],["G11006","Purameri","പുറമേരി",10],["G11058","Puthuppadi","പുതുപ്പാടി",2],["G11052","Thalakulathur","തലക്കുളത്തൂർ",1],["G11059","Thamarassery","താമരശ്ശേരി",2],["G11025","Thikkodi","തിക്കോടി",6],["G11022","Thiruvallur","തിരുവള്ളൂർ",9],["G11053","Thiruvambadi","തിരുവമ്പാടി",2],["G11023","Thurayur","തുറയൂർ",6],["G11007","Tuneri","തൂണേരി",10],["G11038","Ulliyeri","ഉള്ളിയേരി",0],["G11039","Unnikulam","ഉണിക്കുളം",0],["G11008","Valayam","വളയം",10],["G11009","Vanimal","വാണിമൽ",10],["G11013","Velom","വേളം",5],["G11020","Villiappally","വില്യാപ്പള്ളി",9]]},{"d":"Wayanad","m":"വയനാട്","b":[["Kalpetta","കൽപ്പറ്റ"],["Mananthavady","മാനന്തവാടി"],["Panamaram","പനമരം"],["Sulthan Bathery","സുൽത്താൻ ബത്തേരി"]],"g":[["G12010","Ambalavayal","അമ്പലവയൽ",3],["G12005","Edavaka","എടവക",1],["G12022","Kaniyambetta","കണിയാമ്പറ്റ",2],["G12018","Kottathara","കോട്ടത്തറ",0],["G12011","Meenangadi","മീനങ്ങാടി",3],["G12016","Meppadi","മേപ്പാടി",0],["G12025","Mullankolly","മുള്ളൻകൊല്ലി",2],["G12017","Mupainad","മൂപ്പനാട്",0],["G12019","Muttil","മുട്ടിൽ",0],["G12009","Nenmeni","നെന്മേനി",3],["G12008","Noolpuzha","നൂൽപ്പുഴ",3],["G12020","Padinharathara","പടിഞ്ഞാറത്തറ",0],["G12021","Panamaram","പനമരം",2],["G12023","Poothadi","പൂതാടി",2],["G12014","Pozhuthana","പൊഴുതന",0],["G12024","Pulpally","പുല്പള്ളി",2],["G12015","Thariode","തരിയോട",0],["G12006","Thavinhal","തവിഞ്ഞാൽ",1],["G12003","Thirunelly","തിരുനെല്ലി",1],["G12004","Thondernad","തൊണ്ടർനാട്",1],["G12002","Vellamunda","വെള്ളമുണ്ട",1],["G12012","Vengappally","വേങ്ങപ്പള്ളി",0],["G12013","Vythiri","വൈത്തിരി",0]]},{"d":"Kannur","m":"കണ്ണൂർ","b":[["Edakkad","എടക്കാട്"],["Irikkur","ഇരിക്കൂർ"],["Iritty","ഇരിട്ടി"],["Kalliasseri","കല്യാശ്ശേരി"],["Kannur","കണ്ണൂർ"],["Kuthuparamba","കൂത്തുപറമ്പ്"],["Panoor","പാനൂർ"],["Payyannur","പയ്യന്നൂർ"],["Peravoor","പേരാവൂർ"],["Taliparamba","തളിപ്പറമ്പ്"],["Thalassery","തലശ്ശേരി"]],"g":[["G13017","Alakode","ആലക്കോട്",9],["G13054","Anjarakandy","അഞ്ചരക്കണ്ടി",10],["G13068","Aralam","ആറളം",2],["G13069","Ayyankunnu","അയ്യൻകുന്ന്",2],["G13038","Azhikode","അഴിക്കോട്",4],["G13019","Chapparapadavu","ചപ്പാരപ്പടവ്",9],["G13045","Chembilode","ചെമ്പിലോട്ട്",0],["G13020","Chengalayi","ചെങ്ങളായി",9],["G13004","Cherukunnu","ചെറുകുന്ന്",3],["G13009","Cherupuzha","ചെറുപുഴ",7],["G13001","Cheruthazham","ചെറുതാഴം",3],["G13034","Chirakkal","ചിറക്കൽ",4],["G13056","Chittariparamba","ചിറ്റാരിപറമ്പ്",5],["G13061","Chokli","ചൊക്ലി",6],["G13050","Dharmadam","ധർമ്മടം",10],["G13011","Eramam Kuttur","എരമം കുറ്റൂർ",7],["G13051","Eranholi","എരിഞ്ഞോളി",10],["G13026","Eruvessy","ഏരുവേശ്ശി",1],["G13003","Ezhome","ഏഴോം",3],["G13025","Irikkur","ഇരിക്കൂർ",1],["G13046","Kadambur","കടമ്പൂർ",0],["G13024","Kadannappally Panapuzha","കടന്നപ്പള്ളി പാണപ്പുഴ",9],["G13067","Kadirur","കതിരൂർ",6],["G13007","Kalliasseri","കല്യാശ്ശേരി",3],["G13075","Kanichar","കണിച്ചാർ",8],["G13012","Kankol-Alappadamba","കാങ്കോൽ-ആലപ്പടമ്പ",7],["G13006","Kannapuram","കണ്ണപുരം",3],["G13013","Karivellur-Peralam","കരിവെള്ളൂർ പെരളം",7],["G13070","Keezhallur","കീഴാല്ലൂർ",2],["G13076","Kelakam","കേളകം",8],["G13040","Kolacherry","കൊളച്ചേരി",0],["G13079","Kolayad","കോളയാട്",8],["G13072","Koodali","കൂടാളി",2],["G13060","Kottayam","കോട്ടയം",5],["G13077","Kottiyoor","കൊട്ടിയൂർ",8],["G13014","Kunhimangalam","കുഞ്ഞിമംഗലം",7],["G13058","Kunnothuparamba","കുന്നോത്തുപറമ്പ്",5],["G13021","Kurumathur","കുറുമാത്തൂർ",9],["G13033","Kuttiatoor","കുറ്റ്യാട്ടൂർ",1],["G13002","Madayi","മാടായി",3],["G13027","Malappattam","മലപ്പട്ടം",1],["G13080","Malur","മാലൂർ",8],["G13059","Mangattidam","മാങ്ങാട്ടിടം",5],["G13005","Mattool","മാട്ടൂൽ",3],["G13029","Mayyil","മയ്യിൽ",1],["G13066","Mokeri","മൊകേരി",6],["G13041","Munderi","മുണ്ടേരി",0],["G13078","Muzhakkunnu","മുഴക്കുന്ന്",8],["G13048","Muzhappilangad","മുഴപ്പിലങ്ങാട്",10],["G13018","Naduvil","നടുവിൽ",9],["G13008","Narath","നാറാത്ത്",3],["G13053","New Mahe","ന്യൂമാഹി",10],["G13031","Padiyoor","പടിയൂർ-കല്യാട്",1],["G13065","Panniyannur","പന്യന്നൂർ",6],["G13039","Pappinisseri","പാപ്പിനിശ്ശേരി",4],["G13022","Pariyaram","പരിയാരം",9],["G13057","Pattiam","പാട്യം",5],["G13023","Pattuvam","പട്ടുവം",9],["G13073","Payam","പായം",2],["G13028","Payyavoor","പയ്യാവൂർ",1],["G13047","Peralassery","പെരളശ്ശേരി",0],["G13081","Peravoor","പേരാവൂർ",8],["G13010","Perongome Vayakkara","പെരിങ്ങോം വയക്കര",7],["G13052","Pinarayi","പിണറായി",10],["G13015","Ramanthali","രാമന്തളി",7],["G13071","Thillankery","തില്ലങ്കേരി",2],["G13055","Thrippangottur","തൃപ്പങ്ങോട്ടൂർ",5],["G13016","Udayagiri","ഉദയഗിരി",9],["G13032","Ulikkal","ഉള്ളിക്കൽ",1],["G13037","Valapattanam","വളപട്ടണം",4],["G13049","Vengad","വേങ്ങാട്",10]]},{"d":"Kasaragod","m":"കാസർഗോഡ്","b":[["Kanhangad","കാഞ്ഞങ്ങാട്"],["Karadka","കാറഡുക്ക"],["Kasaragod","കാസർഗോഡ്"],["Manjeshwaram","മഞ്ചേശ്വരം"],["Nileshwaram","നീലേശ്വരം"],["Parappa","പരപ്പ"]],"g":[["G14023","Ajanur","അജാനൂർ",0],["G14016","Badiadka","ബദിയടുക്ക",2],["G14029","Balal","ബളാൽ",5],["G14006","Bedadka","ബേഡഡുക്ക",1],["G14002","Bellur","ബെള്ളൂർ",1],["G14019","Chemnad","ചെമ്മനാട്",2],["G14020","Chengala","ചെങ്കള",2],["G14034","Cheruvathur","ചെറുവത്തൂർ",4],["G14005","Delampadi","ദേലമ്പാടി",1],["G14032","East Eleri","ഈസ്റ്റ് എളേരി",5],["G14014","Enmakaje","എൻമകജെ",3],["G14027","Kallar","കള്ളാർ",5],["G14003","Karaduka","കാറഡുക്ക",1],["G14033","Kayyur-Chimeni","കയ്യൂർ ചീമേനി",4],["G14030","Kinanur-Karindalam","കിനാനീർ കരിന്തളം",5],["G14026","Kodom-Belur","കോടോം ബേളൂർ",5],["G14001","Kumbadaje","കുംബടജെ",1],["G14015","Kumbala","കുമ്പള",2],["G14007","Kuttikol","കുറ്റിക്കോൽ",1],["G14018","Madhur","മധൂർ",2],["G14025","Madikai","മടിക്കൈ",0],["G14011","Mangalpaddy","മംഗൽപ്പാടി",3],["G14008","Manjeswaram","മഞ്ചേശ്വരം",3],["G14010","Meenja","മീഞ്ച",3],["G14017","Mogral-Puthur","മൊഗ്രാൽ പുത്തൂർ",2],["G14004","Muliyar","മുളിയാർ",1],["G14036","Padanna","പടന്ന",4],["G14012","Paivalike","പൈവെളിഗെ",3],["G14022","Pallikkara","പള്ളിക്കര",0],["G14028","Pananthadi","പനത്തടി",5],["G14037","Pilicode","പിലിക്കോട്",4],["G14024","Pullur-Periya","പുല്ലൂർ പെരിയ",0],["G14013","Puthige","പുത്തിഗെ",3],["G14038","Thrikkarippur","തൃക്കരിപ്പൂർ",4],["G14021","Uduma","ഉദുമ",0],["G14035","Valiyaparampa","വലിയപറമ്പ",4],["G14009","Vorkady","വോർക്കാടി",3],["G14031","West Eleri","വെസ്റ്റ് എളേരി",5]]}];
+const KAVANUR='G10031';
+const LSG_BY_CODE={};
+LSG.forEach((D,di)=>{
+  D.b.forEach(b=>{ const code='B'+String(di+1).padStart(2,'0')+'-'+b[0].toLowerCase().replace(/[^a-z]+/g,'-'); LSG_BY_CODE[code]={code,type:'B',di,en:b[0],ml:b[1],district:D.d,districtMl:D.m}; });
+  D.g.forEach(g=>{ LSG_BY_CODE[g[0]]={code:g[0],type:'G',di,en:g[1],ml:g[2],block:D.b[g[3]][0],blockMl:D.b[g[3]][1],district:D.d,districtMl:D.m}; });
+});
+function lsgTitle(l){ return (l.en+(l.type==='B'?' BLOCK PANCHAYAT':' GRAMA PANCHAYAT')).toUpperCase(); }
+function lsgTitleMl(l){ return l.ml+(l.type==='B'?' ബ്ലോക്ക് പഞ്ചായത്ത്':' ഗ്രാമ പഞ്ചായത്ത്'); }
+
+/* The panchayat that is open now. Each panchayat has its own storage key, so data never mixes. */
+let LSG_NOW=null;
+const DATA_PREFIX='lsg_sfhms_data_', DRAFT_PREFIX='lsg_sfhms_draft_', SYNC_PREFIX='lsg_sfhms_sync_';
+const ACTIVE_SS='lsg_sfhms_active', LAST_LS='lsg_sfhms_last', MIGRATED_LS='lsg_sfhms_migrated';
+const LEGACY_KEYS=['kavanur_sfhms_v2','kavanur_sfhms_v1']; /* the earlier single-panchayat app; read, never modified */
+const dataKey=code=>DATA_PREFIX+code;
+const isBlock=()=>!!LSG_NOW&&LSG_NOW.type==='B';
+const W=()=>isBlock()?'Division':'Ward';
+const WM=()=>isBlock()?'ഡിവിഷൻ':'വാർഡ്';
+function fileSlug(){ return LSG_NOW.en.toLowerCase().replace(/[^a-z0-9]+/g,'_')+(isBlock()?'_bp':'_gp'); }
+
+/* Government honorarium per month. 60% revision applies from 1 January 2027. */
+const HON_REVISED_FROM='2027-01';
+const HON_STD={
+  G:{old:{'President':14200,'Vice President':11600,'Standing Committee Chairperson':9200,'Member':8000},
+     now:{'President':22720,'Vice President':18560,'Standing Committee Chairperson':14720,'Member':12800}},
+  B:{old:{'President':15600,'Vice President':13000,'Standing Committee Chairperson':9800,'Member':8600},
+     now:{'President':24960,'Vice President':20800,'Standing Committee Chairperson':15680,'Member':13760}}
+};
+const RATE_STD={'President':250,'Vice President':250,'Standing Committee Chairperson':250,'Member':200};
+function stdHonorarium(type,pk){ return HON_STD[type][pk>=HON_REVISED_FROM?'now':'old']; }
+/* Carry honorarium from one month to another; amounts equal to the government rate follow the government revision. */
+function carryHonorarium(hon,type,fromPk,toPk){
+  const a=stdHonorarium(type,fromPk), b=stdHonorarium(type,toPk), out={}; let changed=false;
+  Object.keys(hon).forEach(d=>{ out[d]=hon[d]; if(a[d]!==undefined&&Number(hon[d])===a[d]&&a[d]!==b[d]){ out[d]=b[d]; changed=true; } });
+  return {hon:out,changed};
+}
+
+/* Kavanur's original August 2026 sheet; used only when Kavanur is opened with nothing saved. */
 const SEED = {
   period:'2026-08', periodLabel:'August 2026',
   members:[
@@ -442,7 +574,7 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 function uid(p){ return p+'_'+Math.random().toString(36).slice(2,9); }
 function fmtCurrency(n){ n=Number(n)||0; return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function fmtDate(iso){ if(!iso) return ''; const d=new Date(iso+'T00:00:00'); return isNaN(d)?iso:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
-function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg,type){
   const el=document.createElement('div'); el.className='toast'+(type?' '+type:''); el.textContent=msg; $('toastWrap').appendChild(el);
@@ -497,10 +629,11 @@ function buildSeedState(){
     filters:{designation:'',committee:'',member:'',ward:''}
   };
   inferAssignments(s);
-  return s;
+  return normalizeState(s,'G');
 }
+function stampMeta(s,l){ Object.assign(s.meta,{lsgCode:l.code,lsgType:l.type,district:l.district}); if(!s.meta.panchayatName) s.meta.panchayatName=lsgTitle(l); return s; }
 
-function normalizeState(s){
+function normalizeState(s,type){
   s.meta=s.meta||{};
   if(s.meta.maxPaidSittings===undefined) s.meta.maxPaidSittings=5;
   if(!s.meta.capScope) s.meta.capScope='all';
@@ -511,41 +644,41 @@ function normalizeState(s){
   if(!s.notes) s.notes=s.discrepancies||[];
   delete s.discrepancies;
   s.filters=Object.assign({designation:'',committee:'',member:'',ward:''},s.filters||{});
-  Object.values(s.periods).forEach(p=>p.dates.forEach((d,i)=>{ if(d.order===undefined) d.order=i; }));
+  s.rates=s.rates||Object.assign({},RATE_STD); s.honorarium=s.honorarium||Object.assign({},HON_STD[type||'G'].old);
+  if(!s.meta.font) s.meta.font='Inter'; if(!s.meta.subtitle) s.meta.subtitle='Sitting Fee & Honorarium Management System';
+  if(!s.periods[s.meta.currentPeriod]) s.meta.currentPeriod=Object.keys(s.periods).sort().pop();
+  Object.entries(s.periods).forEach(([k,p])=>{
+    p.dates=p.dates||[]; p.attendance=p.attendance||{}; if(!p.label) p.label=labelFromPeriodKey(k);
+    p.dates.forEach((d,i)=>{ if(d.order===undefined) d.order=i; });
+    /* Each month keeps its own rates. Months saved by the earlier app get the rates they were calculated with. */
+    if(!p.rates) p.rates=Object.assign({},s.rates); if(!p.honorarium) p.honorarium=Object.assign({},s.honorarium);
+  });
   return s;
 }
-function loadState(){
-  try{
-    let raw=localStorage.getItem(STORAGE_KEY);
-    if(raw) return normalizeState(JSON.parse(raw));
-    raw=localStorage.getItem(OLD_KEY);
-    if(raw){ const s=normalizeState(JSON.parse(raw)); s.notes.unshift('Your data from the earlier version was carried over. Please review ward numbers and committee assignments.'); return s; }
-  }catch(e){ console.warn('Could not read saved data, reseeding.',e); }
-  return buildSeedState();
-}
 function saveLocal(){
-  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(STATE)); }
+  try{ localStorage.setItem(dataKey(LSG_NOW.code),JSON.stringify(STATE)); }
   catch(e){ toast('Could not save: '+e.message,'err'); }
 }
 /* saveState = save in this browser, then queue a cloud push (if connected and data really changed) */
 function saveState(){ saveLocal(); queuePush(); }
 
 /* =========================================================================
-   CLOUD SYNC (Supabase) — optional. Access is through two database functions
-   that require the shared sync key; the tables themselves are not readable
-   by the public key.
+   CLOUD SYNC (Supabase). Settings are in config.js, the database part in
+   supabase_setup.sql. Without config.js the app works on this device only.
    ========================================================================= */
-const SUPABASE_URL='__SUPABASE_URL__';
-const SUPABASE_KEY='__SUPABASE_KEY__';
-const SYNC_KEY_LS='kavanur_sync_v1';
+const CLOUD_CFG=window.LSG_CLOUD||{}, SUPABASE_URL=String(CLOUD_CFG.url||'').trim().replace(/\/+$/,''), SUPABASE_KEY=String(CLOUD_CFG.key||'').trim();
+const SECRET_KEY_USED=(()=>{ if(SUPABASE_KEY.startsWith('sb_secret_')) return true; try{ return JSON.parse(atob(SUPABASE_KEY.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'; }catch(e){ return false; } })();
+const CLOUD_ON=/^https:\/\//.test(SUPABASE_URL)&&/^(sb_publishable_|eyJ)/.test(SUPABASE_KEY)&&!SECRET_KEY_USED;
+const cloudEnabled=()=>CLOUD_ON;
+const syncLs=()=>SYNC_PREFIX+LSG_NOW.code;
 let SYNC={key:'',version:0,lastJson:'',dirty:false,busy:false,status:'off',detail:'',timer:null};
 
 function cloudJson(){
   const c=JSON.parse(JSON.stringify(STATE)); delete c.filters; if(c.meta) delete c.meta.currentPeriod;
   return JSON.stringify(c);
 }
-function loadSyncCfg(){ try{ const o=JSON.parse(localStorage.getItem(SYNC_KEY_LS)||'null'); if(o&&o.key){ SYNC.key=o.key; SYNC.version=o.version||0; SYNC.lastJson=o.lastJson||''; SYNC.dirty=!!o.dirty; } }catch(e){} }
-function saveSyncCfg(){ try{ localStorage.setItem(SYNC_KEY_LS,JSON.stringify({key:SYNC.key,version:SYNC.version,lastJson:SYNC.lastJson,dirty:SYNC.dirty})); }catch(e){} }
+function loadSyncCfg(){ try{ const o=JSON.parse(localStorage.getItem(syncLs())||'null'); if(o&&o.key){ SYNC.key=o.key; SYNC.version=o.version||0; SYNC.lastJson=o.lastJson||''; SYNC.dirty=!!o.dirty; } }catch(e){} }
+function saveSyncCfg(){ try{ localStorage.setItem(syncLs(),JSON.stringify({key:SYNC.key,version:SYNC.version,lastJson:SYNC.lastJson,dirty:SYNC.dirty})); }catch(e){} }
 function setSyncStatus(s,detail){
   SYNC.status=s; SYNC.detail=detail||'';
   const map={off:['☁ Not connected','grey'],ok:['☁ Synced','' ],busy:['☁ Syncing…','gold'],pending:['☁ Waiting to sync','gold'],offline:['☁ Offline — will sync','gold'],err:['☁ Sync problem','red']};
@@ -554,13 +687,14 @@ function setSyncStatus(s,detail){
   const d=$('syncDetail'); if(d) d.textContent=SYNC.detail;
 }
 async function rpc(fn,body){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'apikey':SUPABASE_KEY,'Content-Type':'application/json'},SUPABASE_KEY.startsWith('eyJ')?{'Authorization':'Bearer '+SUPABASE_KEY}:{}),body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined});
   if(!r.ok){ let m=''; try{ m=(await r.json()).message||''; }catch(e){} throw new Error(m||('HTTP '+r.status)); }
-  return r.json();
+  return r.status===204?null:r.json();
 }
 function adoptRemote(remote,version){
   const keepFilters=STATE.filters, keepPeriod=STATE.meta.currentPeriod;
-  const ns=normalizeState(remote); ns.filters=keepFilters;
+  if(!validState(remote)) throw new Error('incomplete cloud data');
+  const ns=stampMeta(normalizeState(remote,LSG_NOW.type),LSG_NOW); ns.filters=keepFilters;
   ns.meta.currentPeriod=ns.periods[keepPeriod]?keepPeriod:Object.keys(ns.periods).sort().pop();
   STATE=ns; saveLocal(); SYNC.version=version; SYNC.lastJson=cloudJson(); SYNC.dirty=false; saveSyncCfg();
   renderHeader(); if(!$('modalOverlay').classList.contains('open')) refreshActive();
@@ -570,10 +704,7 @@ async function syncPull(opts){
   if(!SYNC.key||SYNC.busy) return; SYNC.busy=true;
   try{
     setSyncStatus('busy');
-    const res=await rpc('kavanur_pull',{p_key:SYNC.key});
-    if(!res||res.empty){ // nothing in cloud yet → upload this device's data
-      SYNC.busy=false; SYNC.version=0; await syncPush(true); return;
-    }
+    const res=await cloudPull(SYNC.version);
     if(res.version>SYNC.version){
       if(SYNC.dirty && cloudJson()!==SYNC.lastJson){
         SYNC.busy=false; setSyncStatus('err','Cloud has newer changes and this device also has unsynced changes.'); askConflict(res); return;
@@ -584,7 +715,7 @@ async function syncPull(opts){
     SYNC.busy=false; setSyncStatus('ok','Last synced '+new Date().toLocaleTimeString('en-IN')+' · version '+SYNC.version);
   }catch(e){
     SYNC.busy=false;
-    if(/invalid sync key/i.test(e.message)) setSyncStatus('err','The sync key is wrong. Re-enter it in Settings → Cloud Sync.');
+    if(/invalid session/i.test(e.message)) sessionEnded();
     else setSyncStatus(navigator.onLine?'err':'offline',navigator.onLine?('Could not reach the cloud: '+e.message):'No internet — changes are kept on this device and will upload automatically.');
   }
 }
@@ -593,19 +724,22 @@ async function syncPush(force){
   try{
     setSyncStatus('busy');
     const payload=JSON.parse(cloudJson());
-    const res=await rpc('kavanur_push',{p_key:SYNC.key,p_data:payload,p_base_version:SYNC.version});
+    const res=await rpc('lsg_push',{p_lsg:LSG_NOW.code,p_token:SYNC.key,p_data:payload,p_base_version:SYNC.version});
     if(res.ok){ SYNC.version=res.version; SYNC.lastJson=cloudJson(); SYNC.dirty=false; saveSyncCfg(); SYNC.busy=false; setSyncStatus('ok','Last synced '+new Date().toLocaleTimeString('en-IN')+' · version '+SYNC.version); }
-    else { SYNC.busy=false; const cur=await rpc('kavanur_pull',{p_key:SYNC.key}); setSyncStatus('err','Someone else changed the data in the cloud.'); askConflict(cur); }
+    else { SYNC.busy=false; const cur=await cloudPull(-1); setSyncStatus('err','Someone else changed the data in the cloud.'); askConflict(cur); }
   }catch(e){
     SYNC.busy=false;
-    if(/invalid sync key/i.test(e.message)) setSyncStatus('err','The sync key is wrong. Re-enter it in Settings → Cloud Sync.');
+    if(/invalid session/i.test(e.message)) sessionEnded();
     else setSyncStatus(navigator.onLine?'err':'offline',navigator.onLine?('Upload failed: '+e.message):'No internet — changes are kept on this device and will upload automatically.');
   }
 }
+/* the PIN was reset: keep the data on this device and ask for the new PIN on the next connect */
+function sessionEnded(){ clearTimeout(SYNC.timer); lsDel(syncLs()); SYNC.key=''; setSyncStatus('off','The PIN was changed. Press Connect and enter the new PIN. Your changes are still on this device.'); syncButtons(); }
+function syncButtons(){ $('btnSyncConnect').style.display=SYNC.key?'none':''; $('btnSyncNow').style.display=$('btnSyncDisconnect').style.display=SYNC.key?'':'none'; }
 function askConflict(remote){
   openModal(`<h3>Data changed in two places</h3>
     <p>The cloud copy (version ${remote.version}) was changed by another device, and this device also has changes that were not uploaded yet.</p>
-    <p class="hint">Tip: tap “Backup” first if you are unsure — nothing is lost until you choose.</p>
+    <p class="hint">Tip: cancel and use Settings → Backup first if you are unsure — nothing is lost until you choose.</p>
     <div class="actions" style="flex-wrap:wrap">
       <button class="btn" id="cfUseCloud">Use cloud version (discard my unsynced changes)</button>
       <button class="btn danger" id="cfUseMine">Overwrite cloud with my version</button>
@@ -620,29 +754,18 @@ function queuePush(){
   clearTimeout(SYNC.timer); SYNC.timer=setTimeout(syncPush,1500);
 }
 function syncInit(){
-  /* Cloud sync stays hidden until SUPABASE_URL / SUPABASE_KEY above are filled in (see README.txt). */
-  if(SUPABASE_URL.indexOf('__')===0){ $('syncBadge').style.display='none'; $('syncCard').style.display='none'; return; }
-  loadSyncCfg();
-  if(SYNC.key){ $('syncKeyInput').value=SYNC.key; setSyncStatus('busy'); syncPull(); } else setSyncStatus('off','Not connected. Data is saved in this browser only.');
-  setInterval(()=>{ if(SYNC.key&&!SYNC.dirty&&document.visibilityState==='visible') syncPull(); },30000);
+  if(!cloudEnabled()){ $('syncBadge').style.display='none'; $('syncCard').style.display='none'; return; }
+  syncButtons();
+  if(SYNC.key){ setSyncStatus('busy'); syncPull(); } else setSyncStatus('off','Not connected. Data is saved in this browser only. Press Connect to save it in the cloud.');
+  setInterval(()=>{ if(SYNC.key&&!SYNC.dirty&&document.visibilityState==='visible') syncPull(); },60000);
   window.addEventListener('online',()=>{ if(SYNC.key) (SYNC.dirty?syncPush():syncPull()); });
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&SYNC.key) (SYNC.dirty?syncPush():syncPull()); });
   $('syncBadge').onclick=()=>showTab('settings');
-  $('btnSyncConnect').onclick=async()=>{
-    const k=$('syncKeyInput').value.trim(); if(!k){toast('Enter the sync key first.','err');return;}
-    SYNC.key=k; SYNC.version=0; SYNC.lastJson=''; SYNC.dirty=false; saveSyncCfg(); SYNC.busy=false;
-    try{
-      setSyncStatus('busy');
-      const res=await rpc('kavanur_pull',{p_key:k});
-      if(res&&!res.empty){
-        confirmDialog('The cloud already has data (version '+res.version+'). Load it onto this device? Data currently in this browser will be replaced. (Use Backup first if you want to keep it.)',()=>{ adoptRemote(res.data,res.version); setSyncStatus('ok','Connected. Last synced '+new Date().toLocaleTimeString('en-IN')); toast('Connected and loaded cloud data.','ok'); });
-        setSyncStatus('ok','Key accepted.');
-      } else { await syncPush(true); toast('Connected. This device’s data was uploaded.','ok'); }
-    }catch(e){ SYNC.key=''; saveSyncCfg(); setSyncStatus('err',/invalid sync key/i.test(e.message)?'That sync key is not correct.':'Could not connect: '+e.message); toast('Could not connect.','err'); }
-  };
+  $('btnSyncConnect').onclick=()=>location.reload(); /* opening again asks for the PIN */
   $('btnSyncNow').onclick=()=>{ if(!SYNC.key){toast('Not connected.','err');return;} (SYNC.dirty?syncPush():syncPull({announce:true})); };
   $('btnSyncDisconnect').onclick=()=>confirmDialog('Disconnect this device from the cloud? Data stays on this device and the cloud copy is not deleted.',()=>{
-    SYNC={key:'',version:0,lastJson:'',dirty:false,busy:false,status:'off',detail:'',timer:null}; localStorage.removeItem(SYNC_KEY_LS); $('syncKeyInput').value=''; setSyncStatus('off','Not connected. Data is saved in this browser only.'); toast('Disconnected.','ok');
+    rpc('lsg_logout',{p_lsg:LSG_NOW.code,p_token:SYNC.key}).catch(()=>{}); clearTimeout(SYNC.timer);
+    SYNC={key:'',version:0,lastJson:'',dirty:false,busy:false,status:'off',detail:'',timer:null}; localStorage.removeItem(syncLs()); setSyncStatus('off','Not connected. Data is saved in this browser only.'); syncButtons(); toast('Disconnected.','ok');
   });
 }
 
@@ -681,10 +804,15 @@ function sittingBreakdown(m,pk){
   });
   return res;
 }
-function rateFor(d){ return Number(STATE.rates[d])||0; }
-function honorariumFor(d){ return Number(STATE.honorarium[d])||0; }
+function ratesOf(pk){ return STATE.periods[pk||STATE.meta.currentPeriod].rates; }
+function honOf(pk){ return STATE.periods[pk||STATE.meta.currentPeriod].honorarium; }
+function rateFor(d,pk){ return Number(ratesOf(pk)[d])||0; }
+function honorariumFor(d,pk){ return Number(honOf(pk)[d])||0; }
+/* true when a month from January 2027 still has the pre-revision government amount */
+function honOutdated(){ const pk=STATE.meta.currentPeriod, o=HON_STD[LSG_NOW.type].old; return pk>=HON_REVISED_FROM&&Object.keys(honOf()).some(d=>o[d]!==undefined&&Number(honOf()[d])===o[d]); }
+function applyRevisedHon(){ const o=HON_STD[LSG_NOW.type], h=honOf(); Object.keys(h).forEach(d=>{ if(o.old[d]!==undefined&&Number(h[d])===o.old[d]) h[d]=o.now[d]; }); saveState(); renderHonorarium(); toast('Revised honorarium applied to this month.','ok'); }
 function computeMemberRow(m,pk){
-  const b=sittingBreakdown(m,pk), rate=rateFor(m.designation), hon=honorariumFor(m.designation);
+  const b=sittingBreakdown(m,pk), rate=rateFor(m.designation,pk), hon=honorariumFor(m.designation,pk);
   const stfee=b.paid*rate;
   return {b,totalNo:b.attended,paid:b.paid,unpaid:b.unpaid,invalid:b.invalid,rate,stfee,honorarium:hon,total:stfee+hon};
 }
@@ -713,8 +841,9 @@ function liveWarnings(){
   standingCommittees().forEach(c=>{
     if(!STATE.members.some(m=>m.committeeId===c.id)) out.push({level:'warn',text:`${c.name} has no assigned members.`});
   });
+  if(honOutdated()) out.push({level:'warn',text:'Government honorarium was raised by 60% from 1 January 2027, but this month still has the earlier amounts. Open the Honorarium tab to apply the revised amounts.'});
   const noWard=STATE.members.filter(m=>!String(m.ward||'').trim()).length;
-  if(noWard) out.push({level:'info',text:`${noWard} member${noWard>1?'s have':' has'} no ward number yet (Members → Edit).`});
+  if(noWard) out.push({level:'info',text:`${noWard} member${noWard>1?'s have':' has'} no ${W().toLowerCase()} number yet (Members → Edit).`});
   return out;
 }
 
@@ -744,6 +873,8 @@ function showTab(tab){
 }
 function renderHeader(){
   $('hdrPanchayat').textContent=STATE.meta.panchayatName;
+  $('hdrSub').textContent=lsgTitleMl(LSG_NOW)+' · '+LSG_NOW.districtMl;
+  document.title=STATE.meta.panchayatName+' — Sitting Fee & Honorarium';
   document.body.style.fontFamily=STATE.meta.font==='Noto Sans Malayalam'?"'Noto Sans Malayalam','Inter',sans-serif":"'Inter','Noto Sans Malayalam',sans-serif";
   const sel=$('periodSelect'); sel.innerHTML='';
   Object.keys(STATE.periods).sort().forEach(k=>{
@@ -753,7 +884,7 @@ function renderHeader(){
   syncTopbar();
 }
 function syncTopbar(){ document.documentElement.style.setProperty('--topbar-h',$('topbar').offsetHeight+'px'); }
-window.addEventListener('resize',()=>{ syncTopbar(); if($('view-dashboard').classList.contains('active')) renderDashboard(); });
+window.addEventListener('resize',()=>{ if(!STATE) return; syncTopbar(); if($('view-dashboard').classList.contains('active')) renderDashboard(); });
 
 /* ---------- Dashboard ---------- */
 function renderDashboard(){
@@ -816,7 +947,7 @@ function renderMembers(){
     if(sortKey==='total') return b.calc.total-a.calc.total;
     return a.member.slNo-b.member.slNo;
   });
-  let h=`<thead><tr><th>SL</th><th>Ward<span class="th-sub ml">വാർഡ്</span></th><th>Name</th><th>Designation</th><th>Standing Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th><th>Actions</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th>SL</th><th>${W()}<span class="th-sub ml">${WM()}</span></th><th>Name</th><th>Designation</th><th>Standing Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th><th>Actions</th></tr></thead><tbody>`;
   rows.forEach(r=>{
     const m=r.member,c=r.calc;
     h+=`<tr><td class="center">${m.slNo}</td><td class="center">${m.ward?escapeHtml(m.ward):'<span class="hint">—</span>'}</td>
@@ -837,8 +968,8 @@ function openMemberModal(id){
   openModal(`<h3>${m?'Edit':'Add'} Member</h3>
     <div class="field-grid">
       <label class="field">Name<input type="text" id="mfName" value="${m?escapeHtml(m.name):''}" placeholder="Full name"></label>
-      <label class="field">Ward <span class="ml">(വാർഡ്)</span><input type="text" id="mfWard" value="${m?escapeHtml(m.ward):''}" placeholder="e.g. 7"></label>
-      <label class="field">Designation<select id="mfDesig">${Object.keys(STATE.rates).map(d=>`<option value="${escapeHtml(d)}" ${m&&m.designation===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}</select></label>
+      <label class="field">${W()} <span class="ml">(${WM()})</span><input type="text" id="mfWard" value="${m?escapeHtml(m.ward):''}" placeholder="e.g. 7"></label>
+      <label class="field">Designation<select id="mfDesig">${Object.keys(ratesOf()).map(d=>`<option value="${escapeHtml(d)}" ${m&&m.designation===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}</select></label>
       <label class="field">Standing Committee <span class="ml">(സ്റ്റാൻഡിംഗ് കമ്മിറ്റി)</span>
         <select id="mfComm"><option value="">— Not assigned —</option>${standingCommittees().map(c=>`<option value="${c.id}" ${m&&m.committeeId===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}</select>
         <small>The President can attend every standing committee without assignment.</small></label>
@@ -886,7 +1017,7 @@ function renderCommittees(){
     cards+=`<div class="ccard"><div class="row between"><h3>${escapeHtml(c.short)}</h3><span class="chip ${standing?'':'gold'}">${standing?'Standing':'General'}</span></div>
       <div class="hint">${escapeHtml(c.name)}</div>`;
     if(standing){
-      cards+=`<div class="names">${assigned.length?assigned.map(m=>`<div><span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· Ward ${escapeHtml(m.ward)}</span>`:''}</span><button class="icon-btn" title="Remove from committee" onclick="assignMember('${m.id}','')">✕</button></div>`).join(''):'<div class="hint">No members assigned</div>'}</div>
+      cards+=`<div class="names">${assigned.length?assigned.map(m=>`<div><span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· ${W()} ${escapeHtml(m.ward)}</span>`:''}</span><button class="icon-btn" title="Remove from committee" onclick="assignMember('${m.id}','')">✕</button></div>`).join(''):'<div class="hint">No members assigned</div>'}</div>
         <div class="hint">${assigned.length} assigned + President</div>`;
     } else cards+=`<div class="names"><div class="hint">Open to all members — no assignment needed.</div></div>`;
     cards+=`<div class="row" style="margin-top:8px">${standing?`<button class="btn small primary" onclick="openAssignModal('${c.id}')">Assign members</button>`:''}<button class="btn small" onclick="openCommitteeModal('${c.id}')">Edit</button><button class="btn small danger" onclick="deleteCommittee('${c.id}')">Delete</button></div></div>`;
@@ -894,7 +1025,7 @@ function renderCommittees(){
   $('committeeCards').innerHTML=cards;
 
   const opts=standingCommittees();
-  let h='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th style="min-width:230px">Standing Committee</th></tr></thead><tbody>';
+  let h='<thead><tr><th>SL</th><th>'+W()+'</th><th>Name</th><th>Designation</th><th style="min-width:230px">Standing Committee</th></tr></thead><tbody>';
   STATE.members.slice().sort((a,b)=>a.slNo-b.slNo).forEach(m=>{
     h+=`<tr><td class="center">${m.slNo}</td><td class="center">${m.ward?escapeHtml(m.ward):'—'}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td>`+
       (isPresident(m)?'<span class="chip gold">All standing committees (President)</span>':
@@ -914,7 +1045,7 @@ function openAssignModal(cid){
     <p class="hint">Tick members for this committee. A member belongs to one standing committee, so ticking someone moves them from their current one. The President needs no assignment.</p>
     <div class="check-list">${STATE.members.filter(m=>!isPresident(m)).sort((a,b)=>a.slNo-b.slNo).map(m=>{
       const other=m.committeeId&&m.committeeId!==cid?committeeById(m.committeeId):null;
-      return `<label><input type="checkbox" value="${m.id}" ${m.committeeId===cid?'checked':''}> <span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· Ward ${escapeHtml(m.ward)}</span>`:''}${other?` <span class="chip grey">${escapeHtml(other.short)}</span>`:''}</span></label>`;}).join('')}</div>
+      return `<label><input type="checkbox" value="${m.id}" ${m.committeeId===cid?'checked':''}> <span>${escapeHtml(m.name)}${m.ward?` <span class="hint">· ${W()} ${escapeHtml(m.ward)}</span>`:''}${other?` <span class="chip grey">${escapeHtml(other.short)}</span>`:''}</span></label>`;}).join('')}</div>
     <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveAssign('${cid}')">Save</button></div>`);
 }
 function saveAssign(cid){
@@ -1013,7 +1144,7 @@ function renderAttendance(){
   let members=STATE.members.slice().sort((a,b)=>a.slNo-b.slNo);
   if(q) members=members.filter(m=>(m.name+' '+m.ward).toLowerCase().includes(q));
 
-  let h='<thead><tr><th class="sc1">SL</th><th class="sc2">Name</th><th>Ward</th><th>Designation</th><th>Committee</th>';
+  let h='<thead><tr><th class="sc1">SL</th><th class="sc2">Name</th><th>'+W()+'</th><th>Designation</th><th>Committee</th>';
   dates.forEach(d=>{
     const c=committeeById(d.committee);
     h+=`<th title="${c?escapeHtml(c.name):''}">${fmtDate(d.date)}<span class="th-sub">${c?escapeHtml(c.short):''}${c&&c.type==='standing'?' 🔒':''}</span>
@@ -1058,45 +1189,52 @@ $('attSearch').oninput=renderAttendance; $('attCommittee').onchange=renderAttend
 
 /* ---------- Rates / Honorarium ---------- */
 function renderRates(){
+  $('ratesPeriodLabel').textContent=currentPeriod().label;
   let h='<thead><tr><th>Designation</th><th>Rate per Sitting (₹)</th><th>Members</th><th>Actions</th></tr></thead><tbody>';
-  Object.keys(STATE.rates).forEach(d=>{
+  Object.keys(ratesOf()).forEach(d=>{
     const n=STATE.members.filter(m=>m.designation===d).length;
-    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${STATE.rates[d]}" data-d="${escapeHtml(d)}" onchange="updateRate(this.dataset.d,this.value)"></td><td class="center">${n}</td>
+    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${ratesOf()[d]}" data-d="${escapeHtml(d)}" onchange="updateRate(this.dataset.d,this.value)"></td><td class="center">${n}</td>
       <td class="center">${n===0?`<button class="icon-btn" data-d="${escapeHtml(d)}" onclick="deleteRate(this.dataset.d)">🗑</button>`:'<span class="hint">in use</span>'}</td></tr>`;
   });
   $('ratesTable').innerHTML=h+'</tbody>';
 }
-function updateRate(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Rate must be a non-negative number.','err');renderRates();return;} STATE.rates[d]=n; saveState(); toast('Rate updated — totals recalculated.','ok'); }
-function deleteRate(d){ confirmDialog(`Remove designation "${d}"?`,()=>{delete STATE.rates[d];saveState();renderRates();}); }
+function updateRate(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Rate must be a non-negative number.','err');renderRates();return;} ratesOf()[d]=n; saveState(); toast('Rate updated — totals recalculated.','ok'); }
+function deleteRate(d){ confirmDialog(`Remove designation "${d}"?`,()=>{[STATE,...Object.values(STATE.periods)].forEach(x=>{delete x.rates[d];delete x.honorarium[d];});saveState();renderRates();}); }
 $('btnAddRateRow').onclick=()=>openModal(`<h3>Add Designation</h3><div class="field-grid"><label class="field">Designation<input type="text" id="newRateDesig"></label><label class="field">Rate per Sitting (₹)<input type="number" id="newRateVal" min="0" value="200"></label></div><div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="addRateRow()">Add</button></div>`);
+/* A new designation is added to every month, so any month can be opened and calculated. */
+function addDesignation(name,rate,hon){ [STATE,...Object.values(STATE.periods)].forEach(x=>{ if(x.rates[name]===undefined) x.rates[name]=rate; if(x.honorarium[name]===undefined) x.honorarium[name]=hon; }); }
 function addRateRow(){
   const name=$('newRateDesig').value.trim(), v=Number($('newRateVal').value);
-  if(!name){toast('Designation name required.','err');return;} if(STATE.rates[name]!==undefined){toast('Already exists.','err');return;} if(isNaN(v)||v<0){toast('Invalid rate.','err');return;}
-  STATE.rates[name]=v; if(STATE.honorarium[name]===undefined) STATE.honorarium[name]=0; saveState(); closeModal(); renderRates(); toast('Designation added.','ok');
+  if(!name){toast('Designation name required.','err');return;} if(ratesOf()[name]!==undefined){toast('Already exists.','err');return;} if(isNaN(v)||v<0){toast('Invalid rate.','err');return;}
+  addDesignation(name,v,0); saveState(); closeModal(); renderRates(); toast('Designation added.','ok');
 }
 function renderHonorarium(){
+  $('honPeriodLabel').textContent=currentPeriod().label;
+  $('honNotice').innerHTML=honOutdated()?'<div class="note">Government honorarium was raised by 60% from 1 January 2027. This month still has the earlier amounts. <button class="btn small primary" onclick="applyRevisedHon()">Apply revised amounts</button></div>':'';
   let h='<thead><tr><th>Designation</th><th>Monthly Honorarium (₹)</th><th>Members</th></tr></thead><tbody>';
-  Object.keys(STATE.honorarium).forEach(d=>{
-    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${STATE.honorarium[d]}" data-d="${escapeHtml(d)}" onchange="updateHonorarium(this.dataset.d,this.value)"></td><td class="center">${STATE.members.filter(m=>m.designation===d).length}</td></tr>`;
+  Object.keys(honOf()).forEach(d=>{
+    h+=`<tr><td>${escapeHtml(d)}</td><td style="width:200px"><input type="number" min="0" step="1" value="${honOf()[d]}" data-d="${escapeHtml(d)}" onchange="updateHonorarium(this.dataset.d,this.value)"></td><td class="center">${STATE.members.filter(m=>m.designation===d).length}</td></tr>`;
   });
   $('honorariumTable').innerHTML=h+'</tbody>';
 }
-function updateHonorarium(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Must be a non-negative number.','err');renderHonorarium();return;} STATE.honorarium[d]=n; saveState(); toast('Honorarium updated — totals recalculated.','ok'); }
+function updateHonorarium(d,v){ const n=Number(v); if(isNaN(n)||n<0){toast('Must be a non-negative number.','err');renderHonorarium();return;} honOf()[d]=n; saveState(); toast('Honorarium updated — totals recalculated.','ok'); }
 $('btnAddHonRow').onclick=()=>openModal(`<h3>Add Designation</h3><div class="field-grid"><label class="field">Designation<input type="text" id="newHonDesig"></label><label class="field">Monthly Honorarium (₹)<input type="number" id="newHonVal" min="0" value="8000"></label></div><div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="addHonRow()">Add</button></div>`);
 function addHonRow(){
   const name=$('newHonDesig').value.trim(), v=Number($('newHonVal').value);
   if(!name){toast('Designation name required.','err');return;} if(isNaN(v)||v<0){toast('Invalid value.','err');return;}
-  STATE.honorarium[name]=v; if(STATE.rates[name]===undefined) STATE.rates[name]=0; saveState(); closeModal(); renderHonorarium(); toast('Designation added.','ok');
+  if(honOf()[name]!==undefined){toast('Already exists.','err');return;} addDesignation(name,0,v); saveState(); closeModal(); renderHonorarium(); toast('Designation added.','ok');
 }
 
 /* ---------- Settings ---------- */
 function renderSettings(){
   $('setPanchayat').value=STATE.meta.panchayatName; $('setSubtitle').value=STATE.meta.subtitle; $('setFont').value=STATE.meta.font;
   $('setMaxSittings').value=STATE.meta.maxPaidSittings; $('setCapScope').value=STATE.meta.capScope; renderStatusTable();
+  $('dataWhere').innerHTML=SYNC.key?'Data is saved in the cloud and on this device.':'Data is saved in this browser only. Use <b>Backup</b> regularly and before clearing browser data.';
+  $('btnClearAllData').textContent=SYNC.key?'Remove data from this device':LSG_NOW.code===KAVANUR?'Reset to August 2026 sheet':'Delete all data and set up again';
 }
 $('btnSaveSettings').onclick=()=>{
   const cap=Number($('setMaxSittings').value); if(isNaN(cap)||cap<0){toast('Limit must be 0 or more.','err');return;}
-  Object.assign(STATE.meta,{panchayatName:$('setPanchayat').value.trim()||'PANCHAYAT NAME',subtitle:$('setSubtitle').value.trim(),font:$('setFont').value,maxPaidSittings:Math.floor(cap),capScope:$('setCapScope').value});
+  Object.assign(STATE.meta,{panchayatName:$('setPanchayat').value.trim()||lsgTitle(LSG_NOW),subtitle:$('setSubtitle').value.trim(),font:$('setFont').value,maxPaidSittings:Math.floor(cap),capScope:$('setCapScope').value});
   saveState(); renderHeader(); toast('Settings saved — totals recalculated.','ok');
 };
 function renderStatusTable(){
@@ -1113,9 +1251,12 @@ $('btnAddStatus').onclick=()=>{ STATE.statuses.push({code:'X',label:'New Status'
 $('btnClearAttendance').onclick=()=>confirmDialog('Clear all attendance marks for the CURRENT period? This cannot be undone.',()=>{
   const p=currentPeriod(); Object.keys(p.attendance).forEach(k=>p.attendance[k]={}); saveState(); toast('Attendance cleared for this period.','ok');
 });
-$('btnClearAllData').onclick=()=>confirmDialog('Reset everything to the sample (August 2026) data? All current data will be lost. Take a Backup first.',()=>{
-  localStorage.removeItem(STORAGE_KEY); STATE=buildSeedState(); saveState(); renderHeader(); showTab('dashboard'); toast('Reset to sample data.','ok');
-});
+$('btnClearAllData').onclick=()=>{
+  const wipe=()=>{ clearTimeout(SYNC.timer); lsDel(syncLs()); lsDel(dataKey(LSG_NOW.code)); if(SYNC.key) ssSet(''); location.reload(); };
+  if(SYNC.key) return confirmDialog((SYNC.dirty?'Some changes are not uploaded yet and will be lost. ':'')+'Remove the data of '+STATE.meta.panchayatName+' from this device? The cloud copy stays and can be opened again with the PIN.',wipe);
+  const kav=LSG_NOW.code===KAVANUR;
+  confirmDialog((kav?'Reset everything to the original August 2026 sheet?':'Delete all data of '+STATE.meta.panchayatName+' from this device and enter the member details again?')+' All current data of this panchayat on this device will be lost. Other panchayats are not affected. Take a Backup first.',wipe);
+};
 
 /* ---------- Periods ---------- */
 $('periodSelect').onchange=e=>{ STATE.meta.currentPeriod=e.target.value; saveLocal(); refreshActive(); };
@@ -1123,13 +1264,15 @@ function refreshActive(){ showTab(document.querySelector('nav.tabs button.active
 $('btnNewPeriod').onclick=()=>openModal(`<h3>New Month / Year</h3><div class="field-grid">
   <label class="field">Month<select id="npMonth">${MONTHS.map(m=>`<option>${m}</option>`).join('')}</select></label>
   <label class="field">Year<input type="number" id="npYear" value="${new Date().getFullYear()}"></label></div>
-  <p class="hint">Starts with no dates and no attendance. Members, wards and committee assignments carry over. Earlier months are never changed.</p>
+  <p class="hint">Starts with no dates and no attendance. Members, committee assignments and rates carry over.</p>
   <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="createPeriod()">Create</button></div>`);
 function createPeriod(){
   const mo=$('npMonth').value, y=Number($('npYear').value), key=periodKeyFromLabel(mo,y);
+  if(!(Number.isInteger(y)&&y>=2000&&y<=2100)){toast('Enter a valid year.','err');return;}
   if(STATE.periods[key]){toast('That period already exists.','err');return;}
-  STATE.periods[key]={label:mo+' '+y,dates:[],attendance:{}}; STATE.members.forEach(m=>STATE.periods[key].attendance[m.id]={});
-  STATE.meta.currentPeriod=key; saveState(); closeModal(); renderHeader(); showTab('dates'); toast('New period created: '+mo+' '+y,'ok');
+  const ks=Object.keys(STATE.periods).sort(), base=ks.filter(k=>k<key).pop()||ks[0], c=carryHonorarium(honOf(base),LSG_NOW.type,base,key);
+  STATE.periods[key]={label:mo+' '+y,dates:[],attendance:{},rates:Object.assign({},ratesOf(base)),honorarium:c.hon}; STATE.members.forEach(m=>STATE.periods[key].attendance[m.id]={});
+  STATE.meta.currentPeriod=key; saveState(); closeModal(); renderHeader(); showTab('dates'); toast('New period created: '+mo+' '+y+(c.changed?'. Honorarium set to the government rate for this month.':''),'ok');
 }
 
 /* =========================================================================
@@ -1137,7 +1280,7 @@ function createPeriod(){
    ========================================================================= */
 function renderReportFilters(){
   const f=STATE.filters, sel=(id,html,v)=>{ $(id).innerHTML=html; $(id).value=v||''; };
-  sel('filterDesignation','<option value="">All</option>'+Object.keys(STATE.rates).map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join(''),f.designation);
+  sel('filterDesignation','<option value="">All</option>'+Object.keys(ratesOf()).map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join(''),f.designation);
   sel('filterCommittee','<option value="">All</option>'+STATE.committees.map(c=>`<option value="${c.id}">${escapeHtml(c.short)}</option>`).join(''),f.committee);
   sel('filterMember','<option value="">All</option>'+STATE.members.slice().sort((a,b)=>a.slNo-b.slNo).map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join(''),f.member);
   const wards=[...new Set(STATE.members.map(m=>String(m.ward||'').trim()).filter(Boolean))].sort(wardCmp);
@@ -1167,7 +1310,7 @@ function generateReport(){
 
   else if(type==='memberwise'){
     let s={n:0,p:0,u:0,f:0,h:0,t:0};
-    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th></tr></thead><tbody>';
+    let b='<thead><tr><th>SL</th><th>'+W()+'</th><th>Name</th><th>Designation</th><th>Committee</th><th>Sittings</th><th>Paid</th><th>Unpaid</th><th>Rate</th><th>Sitting Fee</th><th>Honorarium</th><th>Total Payable</th></tr></thead><tbody>';
     members.forEach(m=>{ const c=computeMemberRow(m); s.n+=c.totalNo;s.p+=c.paid;s.u+=c.unpaid;s.f+=c.stfee;s.h+=c.honorarium;s.t+=c.total;
       b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td>${escapeHtml(committeeLabel(m))}</td><td class="num">${c.totalNo}</td><td class="num">${c.paid}</td><td class="num">${c.unpaid}</td><td class="num">${fmtCurrency(c.rate)}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td></tr>`; });
     html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+`</tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="num">${s.n}</td><td class="num">${s.p}</td><td class="num">${s.u}</td><td></td><td class="num">${fmtCurrency(s.f)}</td><td class="num">${fmtCurrency(s.h)}</td><td class="num">${fmtCurrency(s.t)}</td></tr></tfoot>`);
@@ -1192,7 +1335,7 @@ function generateReport(){
   }
 
   else if(type==='assignment'){
-    let b='<thead><tr><th>Committee</th><th>SL</th><th>Name</th><th>Ward</th><th>Designation</th></tr></thead><tbody>';
+    let b='<thead><tr><th>Committee</th><th>SL</th><th>Name</th><th>'+W()+'</th><th>Designation</th></tr></thead><tbody>';
     standingCommittees().forEach(c=>{
       const list=STATE.members.filter(m=>(m.committeeId===c.id&&!isPresident(m))).sort((a,b)=>a.slNo-b.slNo);
       const pres=STATE.members.filter(isPresident);
@@ -1204,7 +1347,7 @@ function generateReport(){
   }
 
   else if(type==='payment'){
-    let f=0,h=0,tt=0,b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Paid Sittings</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
+    let f=0,h=0,tt=0,b='<thead><tr><th>SL</th><th>'+W()+'</th><th>Name</th><th>Designation</th><th>Paid Sittings</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
     members.forEach(m=>{ const c=computeMemberRow(m); f+=c.stfee;h+=c.honorarium;tt+=c.total;
       b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td class="num">${c.paid}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num"><b>${fmtCurrency(c.total)}</b></td></tr>`; });
     html=reportHeaderHtml(REPORT_TITLES[type])+wrapT(b+`</tbody><tfoot><tr><td colspan="5">TOTAL</td><td class="num">${fmtCurrency(f)}</td><td class="num">${fmtCurrency(h)}</td><td class="num">${fmtCurrency(tt)}</td></tr></tfoot>`);
@@ -1212,7 +1355,7 @@ function generateReport(){
 
   else if(type==='attendance'){
     const dates=sortedDates(p);
-    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th>'+dates.map(d=>`<th>${fmtDate(d.date)}<br>${escapeHtml((committeeById(d.committee)||{}).short||'')}</th>`).join('')+'<th>Sittings</th><th>Paid</th></tr></thead><tbody>';
+    let b='<thead><tr><th>SL</th><th>'+W()+'</th><th>Name</th><th>Designation</th>'+dates.map(d=>`<th>${fmtDate(d.date)}<br>${escapeHtml((committeeById(d.committee)||{}).short||'')}</th>`).join('')+'<th>Sittings</th><th>Paid</th></tr></thead><tbody>';
     members.forEach(m=>{ const c=computeMemberRow(m);
       b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td>`+
         dates.map(d=>{ const v=(p.attendance[m.id]||{})[d.id]||''; const st=c.b.byDate[d.id]; return `<td class="center">${v?v+(st==='unpaid'?'*':st==='invalid'?'!':''):(isEligible(m,d)?'—':'×')}</td>`; }).join('')+
@@ -1221,7 +1364,7 @@ function generateReport(){
   }
 
   else if(type==='consolidated'){
-    let b='<thead><tr><th>SL</th><th>Ward</th><th>Name</th><th>Designation</th><th>Sittings</th><th>Paid</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
+    let b='<thead><tr><th>SL</th><th>'+W()+'</th><th>Name</th><th>Designation</th><th>Sittings</th><th>Paid</th><th>Sitting Fee</th><th>Honorarium</th><th>Total</th></tr></thead><tbody>';
     members.forEach(m=>{ const c=computeMemberRow(m); b+=`<tr><td class="center">${m.slNo}</td><td class="center">${escapeHtml(m.ward||'')}</td><td class="wrap">${escapeHtml(m.name)}</td><td>${escapeHtml(m.designation)}</td><td class="num">${c.totalNo}</td><td class="num">${c.paid}</td><td class="num">${fmtCurrency(c.stfee)}</td><td class="num">${fmtCurrency(c.honorarium)}</td><td class="num">${fmtCurrency(c.total)}</td></tr>`; });
     html=reportHeaderHtml(REPORT_TITLES[type])+'<h3>Summary</h3>'+kv(summaryRows)+'<h3 style="margin-top:16px">Member-wise Payment</h3>'+wrapT(b+'</tbody>');
   }
@@ -1233,6 +1376,8 @@ $('btnPdfReport').onclick=()=>{ ensureReport(); exportReportPdf(); };
 $('btnExcelReport').onclick=()=>{ ensureReport(); exportWorkbook(); };
 
 function exportReportPdf(){
+  /* The PDF library's built-in font has no Malayalam letters and no ₹ sign. */
+  if(/[\u0d00-\u0d7f]/.test($('reportOutput').textContent)){ toast('This report has Malayalam text: choose “Save as PDF” in the print window.'); setTimeout(()=>window.print(),400); return; }
   try{
     const type=$('reportOutput').dataset.reportType||'summary', { jsPDF }=window.jspdf;
     const wide=['attendance','memberwise'].includes(type);
@@ -1242,9 +1387,10 @@ function exportReportPdf(){
     doc.setFontSize(9); doc.setTextColor(100); doc.text('Generated: '+new Date().toLocaleString('en-IN'),pw/2,y,{align:'center'}); doc.setTextColor(0);
     document.querySelectorAll('#reportOutput table').forEach((tbl,i)=>{
       doc.autoTable({html:tbl,startY:i===0?y+10:(doc.lastAutoTable.finalY+14),theme:'grid',styles:{fontSize:8,cellPadding:4},headStyles:{fillColor:[11,93,59],textColor:255},
+        didParseCell:h=>{ h.cell.text=h.cell.text.map(x=>x.replace(/₹/g,'Rs. ')); },
         didDrawPage:()=>{ doc.setFontSize(8); doc.text('Page '+doc.internal.getNumberOfPages(),pw-60,doc.internal.pageSize.getHeight()-15); doc.text(STATE.meta.panchayatName,40,doc.internal.pageSize.getHeight()-15); }});
     });
-    doc.save(`${type}_report_${STATE.meta.currentPeriod}.pdf`); toast('PDF exported.','ok');
+    doc.save(`${fileSlug()}_${type}_report_${STATE.meta.currentPeriod}.pdf`); toast('PDF exported.','ok');
   }catch(e){ console.error(e); toast('PDF export needs the PDF library (internet needed the first time). '+e.message,'err'); }
 }
 function exportWorkbook(){
@@ -1252,33 +1398,33 @@ function exportWorkbook(){
     const wb=XLSX.utils.book_new(), p=currentPeriod(), t=periodTotals(), dates=sortedDates(p), counting=countingStatuses();
     const mem=STATE.members.slice().sort((a,b)=>a.slNo-b.slNo);
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Panchayat',STATE.meta.panchayatName],['Month/Year',p.label],['Members',t.members],['Meetings',p.dates.length],['Sittings recorded',t.sittings],['Payable sittings',t.paid],['Unpaid sittings (over limit)',t.unpaid],['Total sitting fee',t.stfee],['Total honorarium',t.honorarium],['Total payable',t.total]]),'Summary');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Committee',...dates.map(d=>fmtDate(d.date)+' '+((committeeById(d.committee)||{}).short||'')),'Sittings','Paid']].concat(
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.',W(),'Name','Designation','Committee',...dates.map(d=>fmtDate(d.date)+' '+((committeeById(d.committee)||{}).short||'')),'Sittings','Paid']].concat(
       mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,committeeLabel(m),...dates.map(d=>{const v=(p.attendance[m.id]||{})[d.id]||'',s=c.b.byDate[d.id];return v+(s==='unpaid'?'*':s==='invalid'?'!':'');}),c.totalNo,c.paid];}))),'Detailed Attendance');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Committee','Sittings','Paid','Unpaid','Rate','Sitting Fee','Honorarium','Total Payable']].concat(
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.',W(),'Name','Designation','Committee','Sittings','Paid','Unpaid','Rate','Sitting Fee','Honorarium','Total Payable']].concat(
       mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,committeeLabel(m),c.totalNo,c.paid,c.unpaid,c.rate,c.stfee,c.honorarium,c.total];}))),'Member-wise');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Date','Meeting','Present (eligible)','Payable','Unpaid','Sitting Fee Payable']].concat(
       dates.map(d=>{let pr=0,pd=0,up=0,fee=0;mem.forEach(m=>{const v=(p.attendance[m.id]||{})[d.id];if(v&&counting.has(v)&&isEligible(m,d)){pr++;if(sittingBreakdown(m).byDate[d.id]==='paid'){pd++;fee+=rateFor(m.designation);}else up++;}});return [fmtDate(d.date),(committeeById(d.committee)||{}).short||'',pr,pd,up,fee];}))),'Date-wise');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.','Ward','Name','Designation','Paid Sittings','Sitting Fee','Honorarium','Total']].concat(
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['SL No.',W(),'Name','Designation','Paid Sittings','Sitting Fee','Honorarium','Total']].concat(
       mem.map(m=>{const c=computeMemberRow(m);return [m.slNo,m.ward,m.name,m.designation,c.paid,c.stfee,c.honorarium,c.total];}))),'Payment');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Committee','SL No.','Name','Ward','Designation']].concat(
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Committee','SL No.','Name',W(),'Designation']].concat(
       standingCommittees().flatMap(c=>mem.filter(m=>m.committeeId===c.id||isPresident(m)).map(m=>[c.name,m.slNo,m.name,m.ward,m.designation])))),'Committee Assignment');
-    XLSX.writeFile(wb,`sitting_fee_report_${STATE.meta.currentPeriod}.xlsx`); toast('Excel workbook exported.','ok');
+    XLSX.writeFile(wb,`${fileSlug()}_sitting_fee_report_${STATE.meta.currentPeriod}.xlsx`); toast('Excel workbook exported.','ok');
   }catch(e){ console.error(e); toast('Excel export needs its library (internet needed the first time). '+e.message,'err'); }
 }
 
 /* ---------- Backup / Restore ---------- */
 $('btnBackup').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(STATE,null,2)],{type:'application/json'})), a=document.createElement('a');
-  a.href=url; a.download=`kavanur_sfhms_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Backup downloaded.','ok');
+  a.href=url; a.download=`${fileSlug()}_sitting_fee_backup_${todayISO()}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); toast('Backup downloaded.','ok');
 };
 $('btnRestore').onclick=()=>$('restoreFile').click();
 $('restoreFile').onchange=e=>{
-  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{
-    const data=JSON.parse(r.result); if(!data.members||!data.periods) throw new Error('Not a valid backup file.');
-    confirmDialog('Restoring replaces all current data with this backup. Continue?',()=>{ STATE=normalizeState(data); saveState(); renderHeader(); showTab('dashboard'); toast('Data restored.','ok'); });
-  }catch(err){ toast('Could not read backup: '+err.message,'err'); } };
-  r.readAsText(f); e.target.value='';
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  readBackup(f,data=>{
+    const own=codeFromState(data);
+    if(own&&own!==LSG_NOW.code){ toast('This backup belongs to '+lsgTitle(LSG_BY_CODE[own])+'. Open that panchayat and restore it there.','err'); return; }
+    confirmDialog('Restoring replaces all current data of '+STATE.meta.panchayatName+' with this backup'+(own?'':' (file name inside: '+((data.meta||{}).panchayatName||'unknown')+')')+'. Continue?',()=>{ STATE=stampMeta(normalizeState(data,LSG_NOW.type),LSG_NOW); saveState(); renderHeader(); showTab('dashboard'); toast('Data restored.','ok'); });
+  });
 };
 
 /* ---------- Modal & confirm ---------- */
@@ -1291,9 +1437,258 @@ function confirmDialog(msg,onYes){
   $('confirmYesBtn').onclick=()=>{ closeModal(); onYes(); };
 }
 
+/* =========================================================================
+   HOME SCREEN, FIRST-TIME SETUP, SWITCHING
+   ========================================================================= */
+try{ history.scrollRestoration='manual'; }catch(e){}
+function setScreen(s){ document.body.dataset.screen=s; window.scrollTo({top:0}); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ toast('Could not save: '+e.message,'err'); return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function ssSet(v){ try{ v?sessionStorage.setItem(ACTIVE_SS,v):sessionStorage.removeItem(ACTIVE_SS); }catch(e){} }
+function ssGet(){ try{ return sessionStorage.getItem(ACTIVE_SS); }catch(e){ return null; } }
+
+function validState(s){ return !!s && Array.isArray(s.members) && Array.isArray(s.committees) && Array.isArray(s.statuses) && s.periods && typeof s.periods==='object' && Object.keys(s.periods).length>0; }
+function codeFromState(s){
+  const m=(s&&s.meta)||{}; if(m.lsgCode&&LSG_BY_CODE[m.lsgCode]) return m.lsgCode;
+  return /kavan(u|oo)r/i.test(m.panchayatName||'')?KAVANUR:'';
+}
+function readLegacy(){
+  for(const k of LEGACY_KEYS){ const raw=lsGet(k); if(!raw) continue; try{ const s=JSON.parse(raw); if(validState(s)) return {state:s,key:k}; }catch(e){ console.warn('Old data unreadable',k,e); } }
+  return null;
+}
+/* Copy data of the earlier Kavanur-only app to its new place. The old copy stays untouched as a safety net. */
+function migrateLegacy(){
+  if(lsGet(MIGRATED_LS)||lsGet(dataKey(KAVANUR))) return;
+  const old=readLegacy(); if(!old||codeFromState(old.state)!==KAVANUR) return;
+  if(old.key===LEGACY_KEYS[1]) (old.state.notes=old.state.notes||old.state.discrepancies||[]).unshift('Your data from the earlier version was carried over. Please review ward numbers and committee assignments.');
+  if(lsSet(dataKey(KAVANUR),JSON.stringify(stampMeta(normalizeState(old.state,'G'),LSG_BY_CODE[KAVANUR])))) lsSet(MIGRATED_LS,'1');
+}
+const homeType=()=>document.querySelector('input[name=hType]:checked').value;
+function fillHomeLsg(sel){
+  const di=$('hDistrict').value, t=homeType(), el=$('hLsg');
+  const list=di===''?[]:Object.values(LSG_BY_CODE).filter(l=>l.type===t&&l.di===Number(di)).sort((a,b)=>a.en.localeCompare(b.en));
+  el.innerHTML=`<option value="">${di===''?'— ആദ്യം ജില്ല തിരഞ്ഞെടുക്കുക —':'— പഞ്ചായത്ത് തിരഞ്ഞെടുക്കുക ('+list.length+') —'}</option>`+list.map(l=>`<option value="${l.code}">${escapeHtml(l.en)} — ${escapeHtml(l.ml)}</option>`).join('');
+  el.disabled=!list.length; el.value=sel&&list.some(l=>l.code===sel)?sel:''; homeInfo();
+}
+function homeInfo(){
+  const l=LSG_BY_CODE[$('hLsg').value]; $('hEnter').disabled=!l;
+  if(!l){ $('hInfo').textContent=''; return; }
+  const has=!!lsGet(dataKey(l.code))||l.code===KAVANUR;
+  $('hInfo').textContent=(l.type==='G'?l.blockMl+' ബ്ലോക്ക് · ':'')+l.districtMl+' ജില്ല · '+(has?'✅ ഡാറ്റ ലഭ്യമാണ്':(lsGet(DRAFT_PREFIX+l.code)?'✏️ പൂർത്തിയാക്കാത്ത വിവരങ്ങൾ ഉണ്ട്, തുടരാം':'പുതിയത്: മെമ്പർമാരുടെ വിവരങ്ങൾ നൽകണം'));
+}
+function showHome(){
+  setScreen('home');
+  $('hDistrict').innerHTML='<option value="">— ജില്ല തിരഞ്ഞെടുക്കുക —</option>'+LSG.map((d,i)=>`<option value="${i}">${d.m} — ${d.d}</option>`).join('');
+  const last=LSG_BY_CODE[lsGet(LAST_LS)||''];
+  if(last){ document.querySelector(`input[name=hType][value=${last.type}]`).checked=true; $('hDistrict').value=String(last.di); }
+  fillHomeLsg(last&&last.code);
+}
+document.querySelectorAll('input[name=hType]').forEach(r=>r.onchange=()=>fillHomeLsg());
+$('hDistrict').onchange=()=>fillHomeLsg(); $('hLsg').onchange=homeInfo;
+$('hEnter').onclick=()=>{ const c=$('hLsg').value; if(c) enterLsg(c); };
+
+function enterLsg(code){
+  const l=LSG_BY_CODE[code]; if(!l) return showHome();
+  LSG_NOW=l; let own=false; const raw=lsGet(dataKey(code)); let s=null;
+  if(raw){
+    try{ s=JSON.parse(raw); if(!validState(s)) throw new Error('incomplete data'); s=normalizeState(s,l.type); own=true; }
+    catch(e){ /* keep the unreadable copy aside; the setup screen offers restore from a backup */
+      console.error(e); s=null; lsSet('lsg_sfhms_damaged_'+code,raw); toast('ഈ പഞ്ചായത്തിന്റെ ഡാറ്റ വായിക്കാനായില്ല. Backup ഫയൽ ഉണ്ടെങ്കിൽ ഇവിടെ തുറക്കുക.','err'); }
+  } else if(code===KAVANUR) s=buildSeedState();
+  lsSet(LAST_LS,code); ssSet(code);
+  if(cloudEnabled()) cloudGate(s,own); else if(s) startApp(s); else showSetup();
+}
+function startApp(s){
+  STATE=stampMeta(s,LSG_NOW); saveLocal(); setScreen('app'); applyTerms(); renderHeader(); showTab('dashboard'); syncInit();
+}
+/* Switching reloads the page, so nothing of one panchayat stays in memory when another opens. */
+function goHome(){ ssSet(''); location.reload(); }
+$('btnHome').onclick=goHome; $('suBack').onclick=goHome;
+function applyTerms(){
+  document.querySelectorAll('[data-w]').forEach(e=>e.textContent=e.dataset.w.replace('{W}',W()));
+  document.querySelectorAll('[data-wp]').forEach(e=>e.placeholder=e.dataset.wp.replace('{w}',W().toLowerCase()));
+}
+
+/* ---------- Restore from a backup file (setup screen and inside the app) ---------- */
+function readBackup(file,cb){
+  const r=new FileReader();
+  r.onload=()=>{ let d; try{ d=JSON.parse(r.result); if(!validState(d)) throw new Error('Not a valid backup file.'); }catch(e){ toast('Could not read backup: '+e.message,'err'); return; } cb(d); };
+  r.readAsText(file);
+}
+function restoreOutside(data,fallback){
+  const own=codeFromState(data), code=own||fallback;
+  if(!code){ toast('ഈ ഫയൽ ഏത് പഞ്ചായത്തിന്റേതാണെന്ന് വ്യക്തമല്ല. ആദ്യം പഞ്ചായത്ത് തിരഞ്ഞെടുത്ത ശേഷം വീണ്ടും ശ്രമിക്കുക.','err'); return; }
+  const l=LSG_BY_CODE[code], has=!!lsGet(dataKey(code));
+  confirmDialog(`${lsgTitleMl(l)}: ${data.members.length} മെമ്പർമാർ, ${Object.keys(data.periods).length} മാസത്തെ ഡാറ്റ തിരിച്ചെടുക്കട്ടെ?`+(has?' ഈ ഉപകരണത്തിൽ ഇപ്പോഴുള്ള ഇതേ പഞ്ചായത്തിന്റെ ഡാറ്റ മാറ്റി പകരം ഇത് വരും.':''),()=>{
+    if(!lsSet(dataKey(code),JSON.stringify(stampMeta(normalizeState(data,l.type),l)))) return;
+    lsDel(DRAFT_PREFIX+code); enterLsg(code); toast('Data restored.','ok');
+  });
+}
+$('suRestore').onclick=()=>$('suRestoreFile').click();
+$('suRestoreFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) readBackup(f,d=>restoreOutside(d,LSG_NOW.code)); };
+
+/* ---------- First-time setup ---------- */
+let SU=null;
+const SU_COMMITTEES=()=>[
+  {id:'GEN',name:'General Sitting',short:'General',type:'general'},
+  {id:'FIN',name:'Finance Standing Committee',short:'Finance',type:'standing'},
+  {id:'DSC',name:'Development Standing Committee',short:'DSC',type:'standing'},
+  {id:'WF',name:'Welfare Standing Committee',short:'W/F',type:'standing'},
+  {id:'HE',name:'Health & Education Standing Committee',short:'H&E S.C.',type:'standing'}];
+const DESIGS=Object.keys(RATE_STD);
+const DESIG_ML={'President':'പ്രസിഡന്റ്','Vice President':'വൈസ് പ്രസിഡന്റ്','Standing Committee Chairperson':'സ്റ്റാൻഡിംഗ് കമ്മിറ്റി ചെയർപേഴ്സൺ','Member':'മെമ്പർ'};
+const COMM_ML={FIN:'ധനകാര്യം',DSC:'വികസനം',WF:'ക്ഷേമം',HE:'ആരോഗ്യ-വിദ്യാഭ്യാസം'};
+const suPk=()=>SU.year+'-'+String(SU.month).padStart(2,'0');
+const suRow=w=>({w:String(w),n:'',d:'Member',c:''});
+function suSave(){ lsSet(DRAFT_PREFIX+LSG_NOW.code,JSON.stringify(SU)); suProgress(); }
+function suProgress(){ $('suProgress').textContent=SU.rows.filter(r=>r.n.trim()).length+' / '+SU.rows.length; }
+function showSetup(){
+  setScreen('setup'); $('suName').textContent=lsgTitle(LSG_NOW); $('suSub').textContent=lsgTitleMl(LSG_NOW)+' · '+LSG_NOW.districtMl+' ജില്ല';
+  try{ SU=JSON.parse(lsGet(DRAFT_PREFIX+LSG_NOW.code)||'null'); }catch(e){ SU=null; }
+  if(!SU||!Array.isArray(SU.rows)){ const d=new Date(); SU={rows:[],month:d.getMonth()+1,year:d.getFullYear(),rates:Object.assign({},RATE_STD),hon:null}; for(let i=1;i<=14;i++) SU.rows.push(suRow(i)); SU.hon=Object.assign({},stdHonorarium(LSG_NOW.type,suPk())); }
+  $('suCountLbl').textContent='ആകെ '+WM()+'കൾ'; $('suCount').value=SU.rows.length;
+  $('suMonth').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(''); $('suMonth').value=SU.month; $('suYear').value=SU.year;
+  const old=readLegacy(); if(old&&codeFromState(old.state)!==KAVANUR){ $('suLegacy').style.display=''; $('suLegacy').textContent='പഴയ ആപ്പിലെ ഡാറ്റ ഉപയോഗിക്കുക ('+((old.state.meta||{}).panchayatName||'?')+')'; $('suLegacy').onclick=()=>restoreOutside(old.state,LSG_NOW.code); }
+  /* The card appears only when there is something to recover: unreadable saved data, old-app data, or cloud sync. */
+  if(lsGet('lsg_sfhms_damaged_'+LSG_NOW.code)) $('suRestore').style.display='';
+  $('suExisting').style.display=['suRestore','suLegacy'].some(i=>$(i).style.display!=='none')?'':'none';
+  suTable(); suRates();
+}
+function suTable(){
+  const cs=SU_COMMITTEES().filter(c=>c.type==='standing');
+  $('suTable').innerHTML=`<thead><tr><th>#</th><th class="ml">${WM()} നമ്പർ</th><th class="ml">പേര്</th><th class="ml">പദവി</th><th class="ml">സ്റ്റാൻഡിംഗ് കമ്മിറ്റി</th><th></th></tr></thead><tbody>`+SU.rows.map((r,i)=>`<tr data-i="${i}">
+    <td class="center">${i+1}</td><td><input type="text" class="wd" data-f="w" inputmode="numeric" aria-label="${W()} ${i+1}" value="${escapeHtml(r.w)}"></td>
+    <td><input type="text" class="nm" data-f="n" placeholder="പേര്" aria-label="Name ${i+1}" value="${escapeHtml(r.n)}" autocomplete="off"></td>
+    <td><select data-f="d" aria-label="Designation ${i+1}">${DESIGS.map(d=>`<option value="${d}" ${d===r.d?'selected':''}>${DESIG_ML[d]}</option>`).join('')}</select></td>
+    <td><select data-f="c" aria-label="Committee ${i+1}" ${r.d==='President'?'disabled':''}><option value="">${r.d==='President'?'എല്ലാ കമ്മിറ്റിയും':'— തിരഞ്ഞെടുക്കുക —'}</option>${r.d==='President'?'':cs.map(c=>`<option value="${c.id}" ${c.id===r.c?'selected':''}>${COMM_ML[c.id]} (${escapeHtml(c.short)})</option>`).join('')}</select></td>
+    <td><button class="icon-btn" data-del="${i}" title="ഈ വരി ഒഴിവാക്കുക" aria-label="Remove row ${i+1}">✕</button></td></tr>`).join('')+'</tbody>';
+  $('suCount').value=SU.rows.length; suProgress();
+}
+$('suTable').addEventListener('input',e=>{ const f=e.target.dataset.f; if(f!=='w'&&f!=='n') return; SU.rows[e.target.closest('tr').dataset.i][f]=e.target.value; e.target.classList.remove('bad'); suSave(); });
+$('suTable').addEventListener('change',e=>{ const f=e.target.dataset.f; if(f!=='d'&&f!=='c') return; const i=e.target.closest('tr').dataset.i, r=SU.rows[i]; r[f]=e.target.value;
+  if(f==='d'){ if(r.d==='President') r.c=''; else if(r.d==='Vice President'&&!r.c) r.c='FIN'; suTable(); $('suTable').querySelector(`tr[data-i="${i}"] [data-f=d]`).focus(); } suSave(); });
+$('suTable').addEventListener('keydown',e=>{ if(e.key!=='Enter'||e.target.dataset.f!=='n') return; e.preventDefault(); const n=$('suTable').querySelector(`tr[data-i="${Number(e.target.closest('tr').dataset.i)+1}"] .nm`); if(n) n.focus(); });
+$('suTable').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; const i=Number(b.dataset.del), go=()=>{ SU.rows.splice(i,1); suTable(); suSave(); }; SU.rows[i].n.trim()?confirmDialog(SU.rows[i].n+' — ഈ വരി ഒഴിവാക്കട്ടെ?',go):go(); });
+$('suAddRow').onclick=()=>{ const n=Math.max(0,...SU.rows.map(r=>parseInt(r.w,10)||0))+1; SU.rows.push(suRow(n)); suTable(); suSave(); };
+$('suSetCount').onclick=()=>{
+  const n=Math.floor(Number($('suCount').value)); if(!(n>=1&&n<=60)){ toast('1 മുതൽ 60 വരെയുള്ള എണ്ണം നൽകുക.','err'); return; }
+  while(SU.rows.length>n&&!SU.rows[SU.rows.length-1].n.trim()) SU.rows.pop();
+  if(SU.rows.length>n) toast('പേര് ചേർത്ത വരികൾ തനിയെ മായ്ക്കില്ല; ✕ ഉപയോഗിക്കുക.','err');
+  let next=Math.max(0,...SU.rows.map(r=>parseInt(r.w,10)||0)); while(SU.rows.length<n) SU.rows.push(suRow(++next));
+  suTable(); suSave();
+};
+$('suPaste').onclick=()=>openModal(`<h3 class="ml">Excel-ൽ നിന്ന് paste ചെയ്യുക</h3><p class="hint ml">ഒരു വരിയിൽ ഒരാൾ. പേര് മാത്രം, അല്ലെങ്കിൽ ഈ ക്രമത്തിൽ കോളങ്ങൾ: <b>${WM()} നമ്പർ, പേര്, പദവി, കമ്മിറ്റി</b>. ഇപ്പോഴുള്ള വരികൾക്ക് പകരം ഇവ വരും.</p>
+  <textarea id="suPasteBox" rows="10" style="width:100%" placeholder="1&#9;NAME&#9;Member&#9;Development"></textarea>
+  <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary ml" onclick="suDoPaste()">ചേർക്കുക</button></div>`);
+function guessDesig(t){ t=String(t||'').toLowerCase(); if(/vice|വൈസ്|^\s*v\.?\s*p/.test(t)) return 'Vice President'; if(/chair|s\.?c\.?c|ചെയർ/.test(t)) return 'Standing Committee Chairperson'; if(/president|പ്രസിഡ/.test(t)) return 'President'; return 'Member'; }
+function guessComm(t){ t=String(t||'').toLowerCase(); if(/fin|ധന/.test(t)) return 'FIN'; if(/dev|dsc|വികസ/.test(t)) return 'DSC'; if(/wel|w\/f|ക്ഷേമ/.test(t)) return 'WF'; if(/heal|edu|h&e|ആരോഗ്യ|വിദ്യാ/.test(t)) return 'HE'; return ''; }
+function suDoPaste(){
+  const rows=[]; let auto=0;
+  $('suPasteBox').value.split(/\r?\n/).forEach(line=>{
+    if(!line.trim()) return; let c=(line.includes('\t')?line.split('\t'):line.split(',')).map(x=>x.trim());
+    let w=''; if(/^\d+$/.test(c[0])&&c.length>1) w=c.shift();
+    const n=c[0]; if(!n||/^(name|പേര്)$/i.test(n)||/^(name|പേര്)$/i.test(c[1]||'')) return;
+    auto=w?Number(w):auto+1; const d=guessDesig(c[1]); let cm=guessComm(c[2]); if(d==='President') cm=''; else if(d==='Vice President'&&!cm) cm='FIN';
+    rows.push({w:String(auto),n,d,c:cm});
+  });
+  if(!rows.length){ toast('പേരുകൾ കണ്ടെത്താനായില്ല.','err'); return; }
+  SU.rows=rows; closeModal(); suTable(); suSave(); toast(rows.length+' പേരെ ചേർത്തു.','ok');
+}
+function suRates(){
+  $('suRates').innerHTML='<thead><tr><th class="ml">പദവി</th><th class="ml">സിറ്റിംഗ് ഫീ (₹)</th><th class="ml">ഓണറേറിയം / മാസം (₹)</th></tr></thead><tbody>'+DESIGS.map(d=>`<tr><td class="ml">${DESIG_ML[d]}</td><td><input type="number" min="0" data-k="rates" data-d="${d}" aria-label="Sitting fee ${d}" value="${SU.rates[d]}"></td><td><input type="number" min="0" data-k="hon" data-d="${d}" aria-label="Honorarium ${d}" value="${SU.hon[d]}"></td></tr>`).join('')+'</tbody>';
+}
+$('suRates').addEventListener('input',e=>{ const t=e.target; if(t.dataset.k){ SU[t.dataset.k][t.dataset.d]=t.value; suSave(); } });
+$('suMonth').onchange=$('suYear').onchange=()=>{ const from=suPk(); SU.month=Number($('suMonth').value); SU.year=Math.floor(Number($('suYear').value))||SU.year; SU.hon=carryHonorarium(SU.hon,LSG_NOW.type,from,suPk()).hon; suRates(); suSave(); };
+$('suFinish').onclick=()=>{
+  const err=[], rows=SU.rows, inputs=$('suTable').querySelectorAll('tbody tr');
+  inputs.forEach(tr=>tr.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad')));
+  const bad=(i,f)=>inputs[i].querySelector(`[data-f=${f}]`).classList.add('bad');
+  let blank=0; const seen={};
+  rows.forEach((r,i)=>{ if(!r.n.trim()){ blank++; bad(i,'n'); } const w=r.w.trim(); if(!w){ bad(i,'w'); err.push(`വരി ${i+1}: ${WM()} നമ്പർ ഇല്ല.`); } else if(seen[w]){ bad(i,'w'); err.push(`${WM()} ${w} ഒന്നിലധികം തവണയുണ്ട്.`); } seen[w]=1; });
+  if(!rows.length) err.push('മെമ്പർമാരെ ചേർക്കുക.');
+  if(blank) err.unshift(`${blank} വരിയിൽ പേര് നൽകിയിട്ടില്ല. ഒഴിവുള്ള സീറ്റാണെങ്കിൽ ✕ അമർത്തി വരി ഒഴിവാക്കുക.`);
+  const np=rows.filter(r=>r.d==='President').length, nv=rows.filter(r=>r.d==='Vice President').length;
+  if(np!==1) err.push(np?'ഒന്നിലധികം പ്രസിഡന്റ് ഉണ്ട്.':'പ്രസിഡന്റ് ആരെന്ന് തിരഞ്ഞെടുക്കുക.');
+  if(nv>1) err.push('ഒന്നിലധികം വൈസ് പ്രസിഡന്റ് ഉണ്ട്.');
+  if(!(SU.year>=2000&&SU.year<=2100)) err.push('ശരിയായ വർഷം നൽകുക.');
+  if(DESIGS.some(d=>['rates','hon'].some(k=>SU[k][d]===''||!(Number(SU[k][d])>=0)))) err.push('നിരക്കുകൾ ശരിയായി പൂരിപ്പിക്കുക.');
+  $('suErrors').innerHTML=err.map(x=>`<div class="note red ml">${escapeHtml(x)}</div>`).join('');
+  if(err.length){ const b=$('suTable').querySelector('.bad'); if(b) b.focus(); toast('ചില വിവരങ്ങൾ പൂർത്തിയാക്കാനുണ്ട്.','err'); return; }
+  const go=()=>{ const s=buildNewState(); if(!lsSet(dataKey(LSG_NOW.code),JSON.stringify(s))) return; lsDel(DRAFT_PREFIX+LSG_NOW.code); if(cloudEnabled()) return createPin(s); startApp(s); toast('പഞ്ചായത്ത് തയ്യാറായി. ഇനി Dates ടാബിൽ യോഗ തീയതികൾ ചേർക്കുക.','ok'); };
+  const un=rows.filter(r=>r.d!=='President'&&!r.c).length;
+  un?confirmDialog(`${un} പേർക്ക് സ്റ്റാൻഡിംഗ് കമ്മിറ്റി നൽകിയിട്ടില്ല. അവരുടെ കമ്മിറ്റി ഹാജർ രേഖപ്പെടുത്താൻ പിന്നീട് Committees ടാബിൽ നൽകണം. തുടരട്ടെ?`,go):go();
+};
+function buildNewState(){
+  const num=o=>Object.fromEntries(DESIGS.map(d=>[d,Number(o[d])])), pk=suPk();
+  const members=SU.rows.map((r,i)=>({id:'m'+(i+1),slNo:i+1,name:r.n.trim(),ward:r.w.trim(),designation:r.d,committeeId:r.c}));
+  const attendance={}; members.forEach(m=>attendance[m.id]={});
+  return stampMeta(normalizeState({
+    meta:{panchayatName:lsgTitle(LSG_NOW),subtitle:'Sitting Fee & Honorarium Management System',currentPeriod:pk,font:'Inter',maxPaidSittings:5,capScope:'all'},
+    statuses:[{code:'A',label:'Attended',counts:true},{code:'C',label:'Committee',counts:true},{code:'P',label:'Present',counts:true},{code:'',label:'Not Attended (blank)',counts:false}],
+    committees:SU_COMMITTEES(), rates:num(SU.rates), honorarium:num(SU.hon), members,
+    periods:{[pk]:{label:labelFromPeriodKey(pk),dates:[],attendance}}, notes:[]
+  },LSG_NOW.type),LSG_NOW);
+}
+/* ---------- Cloud: one PIN per panchayat. The PIN is exchanged for a device token; the PIN itself is not stored. ---------- */
+const cloudPull=version=>rpc('lsg_pull',{p_lsg:LSG_NOW.code,p_token:SYNC.key,p_version:version});
+function backHome(){ closeModal(); STATE=null; LSG_NOW=null; ssSet(''); showHome(); }
+/* s = data on this device (or null); own = false when s is only the built-in Kavanur sheet */
+async function cloudGate(s,own){
+  const code=LSG_NOW.code; loadSyncCfg();
+  if(SYNC.key){ if(s&&own) return startApp(s); return cloudLoadFresh(); }
+  let st; $('hEnter').disabled=true; $('hInfo').textContent='☁ ക്ലൗഡ് പരിശോധിക്കുന്നു…';
+  try{ st=await rpc('lsg_status',{p_lsg:code}); }
+  catch(e){ console.warn(e); homeInfo(); if(!LSG_NOW||LSG_NOW.code!==code) return;
+    if(s&&own){ startApp(s); toast('ക്ലൗഡിൽ എത്താനായില്ല. ഈ ഉപകരണത്തിലെ ഡാറ്റ തുറന്നു.','err'); }
+    else{ ssSet(''); LSG_NOW=null; toast('ആദ്യ തവണ തുറക്കാൻ ഇന്റർനെറ്റ് വേണം. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.','err'); }
+    return; }
+  homeInfo(); if(!LSG_NOW||LSG_NOW.code!==code) return;
+  if(st.exists) askPin(s,own); else if(s) createPin(s); else showSetup();
+}
+async function cloudLoadFresh(){
+  try{ const r=await cloudPull(-1); if(!validState(r.data)) throw new Error('incomplete cloud data');
+    STATE=stampMeta(normalizeState(r.data,LSG_NOW.type),LSG_NOW); SYNC.version=r.version; SYNC.lastJson=cloudJson(); SYNC.dirty=false; saveSyncCfg(); lsDel(DRAFT_PREFIX+LSG_NOW.code); closeModal(); startApp(STATE);
+  }catch(e){ if(/invalid session/i.test(e.message)){ lsDel(syncLs()); SYNC.key=''; return askPin(null,false); } backHome(); toast('ക്ലൗഡിൽ നിന്ന് എടുക്കാനായില്ല: '+e.message,'err'); }
+}
+const pinBox=(id,label)=>`<label class="field"><span class="ml">${label}</span><input type="password" id="${id}" inputmode="numeric" maxlength="12" autocomplete="off" style="font-size:18px;letter-spacing:3px;padding:10px;border:1px solid var(--border);border-radius:8px"></label>`;
+const onEnter=(id,fn)=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter') fn(); });
+function askPin(s,own){
+  openModal(`<h3 class="ml">${escapeHtml(lsgTitleMl(LSG_NOW))}</h3><p class="ml">ഈ പഞ്ചായത്തിന്റെ PIN നൽകുക. ഈ ഉപകരണത്തിൽ ഒരിക്കൽ മതി.</p>${pinBox('pinIn','PIN')}<div class="hint ml" id="pinMsg" style="color:var(--danger);margin-top:6px" aria-live="assertive"></div>
+    <div class="actions" style="flex-wrap:wrap">${s&&own?'<button class="btn ml" id="pinLocal">ഈ ഉപകരണത്തിലെ ഡാറ്റ മാത്രം തുറക്കുക</button>':''}<button class="btn ghost ml" id="pinCancel">റദ്ദാക്കുക</button><button class="btn primary ml" id="pinOk">തുറക്കുക</button></div>`);
+  $('pinIn').focus(); $('pinCancel').onclick=backHome; if($('pinLocal')) $('pinLocal').onclick=()=>{ closeModal(); startApp(s); };
+  const go=async()=>{
+    const pin=$('pinIn').value.trim(); if(!pin||$('pinOk').disabled) return; $('pinOk').disabled=true; $('pinMsg').textContent='';
+    try{ const r=await rpc('lsg_login',{p_lsg:LSG_NOW.code,p_pin:pin});
+      if(!r.ok){ $('pinMsg').textContent={pin:'PIN തെറ്റാണ്.',locked:'പലതവണ തെറ്റി. 15 മിനിറ്റ് കഴിഞ്ഞ് ശ്രമിക്കുക.',missing:'ക്ലൗഡിൽ ഈ പഞ്ചായത്ത് ഇല്ല.'}[r.reason]||'തുറക്കാനായില്ല.'; $('pinOk').disabled=false; $('pinIn').select(); return; }
+      SYNC.key=r.token; SYNC.version=0; SYNC.lastJson=''; SYNC.dirty=!!(s&&own); saveSyncCfg();
+      if(s&&own){ closeModal(); startApp(s); } else await cloudLoadFresh(); /* local data present → the sync step asks which copy to keep */
+    }catch(e){ if($('pinMsg')){ $('pinMsg').textContent='കണക്റ്റ് ചെയ്യാനായില്ല: '+e.message; $('pinOk').disabled=false; } }
+  };
+  $('pinOk').onclick=go; onEnter('pinIn',go);
+}
+function createPin(s){
+  openModal(`<h3 class="ml">PIN ഉണ്ടാക്കുക</h3><p class="ml"><b>${escapeHtml(lsgTitleMl(LSG_NOW))}</b> — ഡാറ്റ ക്ലൗഡിൽ സൂക്ഷിക്കാൻ 6 മുതൽ 12 വരെ അക്കങ്ങളുള്ള PIN നൽകുക. മറ്റു ഉപകരണങ്ങളിൽ തുറക്കാൻ ഇത് വേണം; എഴുതി സൂക്ഷിക്കുക.</p><div class="field-grid">${pinBox('pin1','പുതിയ PIN')}${pinBox('pin2','PIN വീണ്ടും')}</div><div class="hint ml" id="pinMsg" style="color:var(--danger);margin-top:6px" aria-live="assertive"></div>
+    <div class="actions" style="flex-wrap:wrap"><button class="btn ghost ml" id="pinLater">പിന്നീട്</button><button class="btn primary ml" id="pinOk">സേവ് ചെയ്യുക</button></div>`);
+  $('pin1').focus(); $('pinLater').onclick=()=>{ closeModal(); startApp(s); };
+  const go=async()=>{
+    const a=$('pin1').value.trim(), b=$('pin2').value.trim(), msg=t=>{ if($('pinMsg')) $('pinMsg').textContent=t; };
+    if(!/^[0-9]{6,12}$/.test(a)) return msg('6 മുതൽ 12 വരെ അക്കങ്ങൾ മാത്രം (0-9).');
+    if(/^(\d)\1+$/.test(a)||'0123456789012'.includes(a)||'9876543210987'.includes(a)) return msg('എളുപ്പത്തിൽ ഊഹിക്കാവുന്ന PIN ഒഴിവാക്കുക.');
+    if(a!==b) return msg('രണ്ട് PIN-ഉം ഒരുപോലെയല്ല.');
+    if($('pinOk').disabled) return; $('pinOk').disabled=true; msg('');
+    try{ STATE=stampMeta(s,LSG_NOW); const j=cloudJson(), r=await rpc('lsg_register',{p_lsg:LSG_NOW.code,p_pin:a,p_data:JSON.parse(j)});
+      if(!r.ok){ toast('ഈ പഞ്ചായത്ത് മറ്റൊരാൾ ഇപ്പോൾ രജിസ്റ്റർ ചെയ്തു. PIN നൽകുക.','err'); return askPin(s,true); }
+      SYNC.key=r.token; SYNC.version=r.version; SYNC.lastJson=j; SYNC.dirty=false; saveSyncCfg(); closeModal(); startApp(s); toast('ക്ലൗഡിൽ സേവ് ചെയ്തു.','ok');
+    }catch(e){ msg('സേവ് ചെയ്യാനായില്ല: '+e.message); if($('pinOk')) $('pinOk').disabled=false; }
+  };
+  $('pinOk').onclick=go; onEnter('pin2',go);
+}
+
 /* ---------- Init ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-STATE=loadState(); saveLocal(); renderHeader(); showTab('dashboard'); syncInit();
+migrateLegacy();
+{ const c=ssGet(); showHome(); if(SECRET_KEY_USED) toast('config.js has a SECRET key. Replace it with the publishable key and rotate the secret key in Supabase.','err'); if(c&&LSG_BY_CODE[c]) enterLsg(c); }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
