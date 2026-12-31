@@ -1,0 +1,11 @@
+{
+  "name": "Panchayat Sitting Fee & Honorarium",
+  "short_name": "Sitting Fee",
+  "description": "Sitting fee and honorarium management for grama and block panchayats in Kerala",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f3",
+  "theme_color": "#0b5d3b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
